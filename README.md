@@ -59,3 +59,7 @@ ToolulaTidy.exe --fake-home %TEMP%\tidy-test
 
 UI text is written in the code as `L("<source text>")` (in XAML: `{local:T <source text>}`). The source text (Simplified Chinese) is used as the key, and translations into the other languages live in `Localization/translations.json`.
 `python Localization/extract.py --check` reports missing translations.
+
+## License
+
+Toolula Tidy for Windows is licensed under the [Apache License 2.0](LICENSE). The Toolula name, logos and app icons are not covered by the license; see [NOTICE](NOTICE).
