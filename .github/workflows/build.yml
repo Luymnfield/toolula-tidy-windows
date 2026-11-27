@@ -1,0 +1,57 @@
+name: Build and test (Windows)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: dotnet build ToolulaTidy.slnx -c Release
+
+      - name: Unit tests
+        run: dotnet test tests/Tidy.Core.Tests -c Release --no-build --logger "console;verbosity=normal"
+
+      - name: Translation check
+        run: python Localization/extract.py --check
+
+      - name: Smoke test (every page, every language, clean + undo in a fake user folder)
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "smoke.txt"
+          $exe = "src/Tidy.App/bin/Release/net10.0-windows/ToolulaTidy.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList "--smoke-test", "`"$out`"" -PassThru
+          if (-not $p.WaitForExit(480000)) { $p.Kill(); Write-Error "smoke test timed out"; exit 1 }
+          if (Test-Path $out) { Get-Content $out } else { Write-Error "no smoke output"; exit 1 }
+          if ($p.ExitCode -ne 0) { Write-Error "smoke test exit code $($p.ExitCode)"; exit 1 }
+          if (-not (Select-String -Path $out -Pattern "SMOKE OK" -Quiet)) { exit 1 }
+
+      - name: Publish single-file exe (x64 + ARM64)
+        shell: pwsh
+        run: |
+          foreach ($rid in "win-x64", "win-arm64") {
+            dotnet publish src/Tidy.App -c Release -r $rid --self-contained true `
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
+              -o "artifacts/$rid"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ToolulaTidy-win-x64
+          path: artifacts/win-x64/ToolulaTidy.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ToolulaTidy-win-arm64
+          path: artifacts/win-arm64/ToolulaTidy.exe

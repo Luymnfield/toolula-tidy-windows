@@ -1,0 +1,266 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace Toolula.Tidy.App;
+
+public sealed class BoolToVisibility : IValueConverter
+{
+    public bool Invert { get; set; }
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        bool b = value is bool v && v;
+        if (Invert) b = !b;
+        return b ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}
+
+/// <summary>有文字时显示</summary>
+public sealed class TextToVisibility : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is string s && s.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}
+
+/// <summary>路径 → 系统图标</summary>
+public sealed class PathToIcon : IValueConverter
+{
+    public object? Convert(object value, Type targetType, object parameter, CultureInfo culture) => IconCache.Get(value as string);
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}
+
+/// <summary>文件 / 程序图标 (取一次就记住, 滚动列表时不重复取)</summary>
+public static class IconCache
+{
+    static readonly ConcurrentDictionary<string, ImageSource?> Cache = new(StringComparer.OrdinalIgnoreCase);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct SHFILEINFO
+    {
+        public IntPtr hIcon;
+        public int iIcon;
+        public uint dwAttributes;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string szDisplayName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string szTypeName;
+    }
+
+    const uint SHGFI_ICON = 0x100, SHGFI_LARGEICON = 0x0, SHGFI_USEFILEATTRIBUTES = 0x10;
+    const uint FILE_ATTRIBUTE_DIRECTORY = 0x10, FILE_ATTRIBUTE_NORMAL = 0x80;
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    static extern IntPtr SHGetFileInfoW(string path, uint attributes, ref SHFILEINFO info, uint size, uint flags);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    static extern bool DestroyIcon(IntPtr icon);
+
+    public static ImageSource? Get(string? path)
+    {
+        var key = string.IsNullOrEmpty(path) ? "<folder>" : path;
+        return Cache.GetOrAdd(key, k => Load(k == "<folder>" ? null : k));
+    }
+
+    static ImageSource? Load(string? path)
+    {
+        try
+        {
+            var info = new SHFILEINFO();
+            uint flags = SHGFI_ICON | SHGFI_LARGEICON;
+            uint attrs = 0;
+            string query = path ?? "folder";
+            if (path == null || !(File.Exists(path) || Directory.Exists(path)))
+            {
+                // 不存在的路径: 按类型给一个通用图标
+                flags |= SHGFI_USEFILEATTRIBUTES;
+                bool looksLikeFile = path != null && Path.HasExtension(path);
+                attrs = looksLikeFile ? FILE_ATTRIBUTE_NORMAL : FILE_ATTRIBUTE_DIRECTORY;
+                query = looksLikeFile ? Path.GetFileName(path!) : "folder";
+            }
+            SHGetFileInfoW(query, attrs, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(), flags);
+            if (info.hIcon == IntPtr.Zero) return null;
+            try
+            {
+                var img = Imaging.CreateBitmapSourceFromHIcon(info.hIcon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+                img.Freeze();
+                return img;
+            }
+            finally { DestroyIcon(info.hIcon); }
+        }
+        catch (Exception) { return null; }
+    }
+}
+
+public static class ShellUtil
+{
+    /// <summary>在资源管理器中显示</summary>
+    public static void Reveal(string? path)
+    {
+        if (string.IsNullOrEmpty(path)) return;
+        try
+        {
+            if (Fs.Exists(path)) Process.Start("explorer.exe", $"/select,\"{path}\"");
+            else if (Path.GetDirectoryName(path) is { } dir && Directory.Exists(dir)) Process.Start("explorer.exe", $"\"{dir}\"");
+        }
+        catch (Exception) { }
+    }
+
+    public static void Open(string target)
+    {
+        try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
+        catch (Exception) { }
+    }
+}
+
+/// <summary>白天 / 夜间模式: 换一整组颜色 (所有颜色都用 DynamicResource, 马上生效)</summary>
+public static class ThemeManager
+{
+    static readonly Dictionary<string, string> Light = new()
+    {
+        ["Tidy.Bg"] = "#F6F7F9", ["Tidy.Rail"] = "#ECEEF1", ["Tidy.Card"] = "#FFFFFF", ["Tidy.CardHover"] = "#F1F3F6",
+        ["Tidy.Subtle"] = "#0A000000", ["Tidy.Stroke"] = "#E1E4E8", ["Tidy.Text"] = "#1B1F24", ["Tidy.Text2"] = "#5F6872",
+        ["Tidy.Text3"] = "#9AA1A9", ["Tidy.Accent"] = "#3BB57A", ["Tidy.AccentSoft"] = "#223BB57A", ["Tidy.OnAccent"] = "#FFFFFF",
+        ["Tidy.Warn"] = "#D9730D", ["Tidy.WarnSoft"] = "#1FD9730D", ["Tidy.Danger"] = "#D64541", ["Tidy.Good"] = "#2EA043",
+        ["Tidy.Track"] = "#14000000",
+    };
+
+    static readonly Dictionary<string, string> Dark = new()
+    {
+        ["Tidy.Bg"] = "#1D1E21", ["Tidy.Rail"] = "#232428", ["Tidy.Card"] = "#2A2C30", ["Tidy.CardHover"] = "#33353A",
+        ["Tidy.Subtle"] = "#12FFFFFF", ["Tidy.Stroke"] = "#3A3D43", ["Tidy.Text"] = "#ECEDEF", ["Tidy.Text2"] = "#A8AEB6",
+        ["Tidy.Text3"] = "#6E747C", ["Tidy.Accent"] = "#4AC785", ["Tidy.AccentSoft"] = "#2E4AC785", ["Tidy.OnAccent"] = "#0E1A13",
+        ["Tidy.Warn"] = "#F0A23B", ["Tidy.WarnSoft"] = "#26F0A23B", ["Tidy.Danger"] = "#F0625D", ["Tidy.Good"] = "#4CC38A",
+        ["Tidy.Track"] = "#26FFFFFF",
+    };
+
+    public static bool IsDark { get; private set; }
+
+    /// <summary>theme: system / light / dark</summary>
+    public static void Apply(string theme)
+    {
+        IsDark = theme == "dark" || (theme != "light" && SystemUsesDark());
+        var res = Application.Current.Resources;
+        foreach (var (k, v) in IsDark ? Dark : Light)
+        {
+            var color = (Color)ColorConverter.ConvertFromString(v);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            res[k] = brush;
+        }
+        ApplyFluent(IsDark);
+    }
+
+    /// <summary>
+    /// 系统自带控件 (复选框、下拉框、滚动条…) 用 .NET 的 Fluent 主题, 和 Windows 11 一致.
+    /// 加载失败 (旧系统) 就用经典样式, 不影响使用.
+    /// </summary>
+    static void ApplyFluent(bool dark)
+    {
+        var merged = Application.Current.Resources.MergedDictionaries;
+        var old = merged.FirstOrDefault(d => d.Source?.OriginalString.Contains("PresentationFramework.Fluent", StringComparison.OrdinalIgnoreCase) == true);
+        try
+        {
+            var dict = new ResourceDictionary
+            {
+                Source = new Uri($"pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.{(dark ? "Dark" : "Light")}.xaml", UriKind.Absolute),
+            };
+            if (old != null) merged.Remove(old);
+            merged.Insert(0, dict);
+        }
+        catch (Exception) { }
+    }
+
+    static bool SystemUsesDark()
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            return k?.GetValue("AppsUseLightTheme") is int v && v == 0;
+        }
+        catch (Exception) { return false; }
+    }
+
+    public static Brush Brush(string key) => Application.Current.TryFindResource(key) as Brush ?? Brushes.Gray;
+}
+
+/// <summary>主页 / 列表里的小工具</summary>
+public static class Ui
+{
+    public static string L(string key, params object?[] args) => Loc.T(key, args);
+}
+
+/// <summary>true ↔ false</summary>
+public sealed class Negate : IValueConverter
+{
+    public static readonly Negate Instance = new();
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => !(value is bool b && b);
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => !(value is bool b && b);
+}
+
+/// <summary>用代码搭界面时的小工具</summary>
+public static class Build
+{
+    public static TextBlock Glyph(string glyph, double size, string? brushKey = null)
+    {
+        var t = new TextBlock { Text = glyph, FontSize = size };
+        t.SetResourceReference(FrameworkElement.StyleProperty, "Tidy.Glyph");
+        if (brushKey != null) t.SetResourceReference(TextBlock.ForegroundProperty, brushKey);
+        return t;
+    }
+
+    public static TextBlock Text(string text, double size = 13, string? brushKey = null, FontWeight? weight = null, bool wrap = false)
+    {
+        var t = new TextBlock
+        {
+            Text = text, FontSize = size, FontWeight = weight ?? FontWeights.Normal,
+            TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap,
+            TextTrimming = wrap ? TextTrimming.None : TextTrimming.CharacterEllipsis,
+        };
+        if (brushKey != null) t.SetResourceReference(TextBlock.ForegroundProperty, brushKey);
+        return t;
+    }
+
+    public static TextBlock Bound(string path, double size = 13, string? brushKey = null, FontWeight? weight = null)
+    {
+        var t = Text("", size, brushKey, weight);
+        t.SetBinding(TextBlock.TextProperty, new Binding(path));
+        return t;
+    }
+
+    /// <summary>圆形底色里的图标</summary>
+    public static Border IconCircle(string glyph, double size, double fontSize)
+    {
+        var b = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size / 2), Child = Glyph(glyph, fontSize, "Tidy.Accent") };
+        b.SetResourceReference(Border.BackgroundProperty, "Tidy.AccentSoft");
+        return b;
+    }
+}
+
+/// <summary>字节数 → 文字</summary>
+public sealed class BytesText : IValueConverter
+{
+    public static readonly BytesText Instance = new();
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
+    {
+        long l => Bytes.Format(l),
+        int i => Bytes.Format(i),
+        _ => "",
+    };
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}

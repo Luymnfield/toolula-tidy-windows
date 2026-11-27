@@ -1,0 +1,179 @@
+<UserControl x:Class="Toolula.Tidy.App.CleanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Toolula.Tidy.App">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 左边: 所有清理类别 -->
+        <Border Background="{DynamicResource Tidy.Subtle}" BorderBrush="{DynamicResource Tidy.Stroke}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Tidy.Stroke}" BorderThickness="0,1,0,0" Padding="14,12">
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock Text="{local:T 可清理}" Style="{StaticResource Tidy.Secondary}"/>
+                            <TextBlock Text="{Binding JunkText}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                        <Button Style="{StaticResource Tidy.Button}" Margin="0,10,0,0" Click="FullScan_Click"
+                                IsEnabled="{Binding IsScanning, Converter={x:Static local:Negate.Instance}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE72C;" Margin="0,0,8,0"/>
+                                <TextBlock Text="{local:T 全面扫描}"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="CategoryList" ItemsSource="{Binding CatList}" Margin="8">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Tidy.Plain}" Click="Category_Click" Margin="0,1"
+                                        AutomationProperties.AutomationId="{Binding Kind, StringFormat='cat-{0}'}">
+                                    <Border x:Name="Row" CornerRadius="8" Padding="8,7" Background="Transparent">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="15" Background="{DynamicResource Tidy.AccentSoft}">
+                                                <TextBlock Style="{StaticResource Tidy.Glyph}" Text="{Binding Glyph}" FontSize="14" Foreground="{DynamicResource Tidy.Accent}"/>
+                                            </Border>
+                                            <Grid DockPanel.Dock="Right" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding ListText}" FontSize="12" Foreground="{DynamicResource Tidy.Text2}"/>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Title}" Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                    </Border>
+                                </Button>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource Tidy.AccentSoft}"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- 右边: 选中类别的详情 -->
+        <Grid Grid.Column="1" DataContext="{Binding Current}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border BorderBrush="{DynamicResource Tidy.Stroke}" BorderThickness="0,0,0,1" Padding="28,22,28,14">
+                <StackPanel>
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="26" Background="{DynamicResource Tidy.AccentSoft}">
+                            <TextBlock Style="{StaticResource Tidy.Glyph}" Text="{Binding Glyph}" FontSize="22" Foreground="{DynamicResource Tidy.Accent}"/>
+                        </Border>
+                        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding TotalText}" Style="{StaticResource Tidy.Big}"/>
+                            <TextBlock Text="{Binding CountText}" Style="{StaticResource Tidy.Caption}" HorizontalAlignment="Right"/>
+                        </StackPanel>
+                        <StackPanel Margin="16,0,16,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource Tidy.H1}"/>
+                            <TextBlock Text="{Binding Desc}" Style="{StaticResource Tidy.Secondary}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,14,0,0">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.Button}" Click="Rescan_Click" Margin="10,0,0,0"
+                                IsEnabled="{Binding Scanning, Converter={x:Static local:Negate.Instance}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE72C;" Margin="0,0,8,0"/>
+                                <TextBlock Text="{local:T 重新扫描}"/>
+                            </StackPanel>
+                        </Button>
+                        <ComboBox x:Name="LargeCombo" DockPanel.Dock="Right" Width="110" Margin="10,0,0,0" SelectionChanged="Large_Changed"
+                                  Visibility="{Binding IsLargeFiles, Converter={StaticResource Vis}}"/>
+                        <ComboBox x:Name="DaysCombo" DockPanel.Dock="Right" Width="110" Margin="10,0,0,0" SelectionChanged="Days_Changed"
+                                  Visibility="{Binding IsDownloads, Converter={StaticResource Vis}}"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Tidy.Glyph}" Text="{Binding NoticeGlyph}" Margin="0,2,8,0" VerticalAlignment="Top"
+                                       Foreground="{DynamicResource Tidy.Text2}"/>
+                            <TextBlock Text="{Binding Notice}" Style="{StaticResource Tidy.Secondary}" MaxWidth="560"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 内容 -->
+            <Grid Grid.Row="1">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding ShowSpinner, Converter={StaticResource Vis}}">
+                    <ProgressBar IsIndeterminate="True" Width="180" Height="4"/>
+                    <TextBlock Text="{Binding ScanningText}" Style="{StaticResource Tidy.Secondary}" Margin="0,12,0,0" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding ShowClean, Converter={StaticResource Vis}}">
+                    <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE930;" FontSize="48" Foreground="{DynamicResource Tidy.Accent}"/>
+                    <TextBlock Text="{local:T 很干净}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4"/>
+                    <TextBlock Text="{local:T 这里没有需要清理的东西}" Style="{StaticResource Tidy.Secondary}" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding ShowError, Converter={StaticResource Vis}}" MaxWidth="440">
+                    <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE72E;" FontSize="40" Foreground="{DynamicResource Tidy.Warn}"/>
+                    <TextBlock Text="{Binding Error}" Style="{StaticResource Tidy.Secondary}" TextAlignment="Center" Margin="0,12,0,0"/>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding ShowList, Converter={StaticResource Vis}}">
+                    <ItemsControl ItemsSource="{Binding Items}" Margin="18,8">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Row" CornerRadius="8" Padding="10,7" Background="Transparent" MouseLeftButtonUp="Row_Click">
+                                    <DockPanel>
+                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Image DockPanel.Dock="Left" Width="28" Height="28" Margin="4,0,12,0"
+                                               Source="{Binding RevealPath, Converter={StaticResource Icon}}"/>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" FontWeight="SemiBold" MinWidth="84" TextAlignment="Right" VerticalAlignment="Center"/>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.Subtle}" Click="Reveal_Click" Margin="8,0,0,0"
+                                                ToolTip="{local:T 在资源管理器中显示}">
+                                            <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE721;"/>
+                                        </Button>
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource Tidy.Badge}" Visibility="{Binding Note, Converter={StaticResource TextVis}}">
+                                            <TextBlock Text="{Binding Note}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Tidy.Warn}"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Tidy.Caption}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource Tidy.Subtle}"/>
+                                    </Trigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <ItemsPresenter/>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- 底部: 全选 + 清理 -->
+            <Border Grid.Row="2" BorderBrush="{DynamicResource Tidy.Stroke}" BorderThickness="0,1,0,0" Padding="28,12"
+                    Background="{DynamicResource Tidy.Card}" Visibility="{Binding ShowFooter, Converter={StaticResource Vis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Left" Content="{Binding SelectAllText}" Style="{StaticResource Tidy.Button}" Click="SelectAll_Click"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.Primary}" MinWidth="130" Click="Clean_Click"
+                            AutomationProperties.AutomationId="category-clean">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE945;" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding CleanText}"/>
+                        </StackPanel>
+                    </Button>
+                    <TextBlock DockPanel.Dock="Right" x:Name="ModeText" Style="{StaticResource Tidy.Caption}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBlock Text="{Binding SelectedText}" Style="{StaticResource Tidy.Secondary}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
