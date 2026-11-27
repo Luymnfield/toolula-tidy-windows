@@ -13,6 +13,11 @@ public sealed class Settings
     public int LargeThresholdMB { get; set; } = 500;
     public int DownloadsDays { get; set; } = 90;
     public int DuplicateMinSizeMB { get; set; } = 1;
+    /// <summary>显示桌面悬浮窗 (内存球)</summary>
+    public bool ShowFloat { get; set; }
+    /// <summary>悬浮窗位置 (与 DPI 无关的单位); 没有记录时放在主屏幕右侧</summary>
+    public double? FloatLeft { get; set; }
+    public double? FloatTop { get; set; }
 
     static string FilePath => Path.Combine(Env.AppDataDir, "settings.json");
 

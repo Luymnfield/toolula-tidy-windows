@@ -23,8 +23,10 @@ public sealed record MachineInfo(string Model, string Cpu, string Cores, string 
     }
 }
 
-public sealed record DiskUsage(string Name, long Total, long Free)
+public sealed record DiskUsage(string Name, long Total, long Free, string Root = "")
 {
+    /// <summary>快满了 (用了 90% 以上)</summary>
+    public bool AlmostFull => UsedFraction >= 0.9;
     public long Used => Total - Free;
     public double UsedFraction => Total == 0 ? 0 : (double)Used / Total;
 }
@@ -83,9 +85,49 @@ public static class SystemInfo
         {
             var root = Path.GetPathRoot(Environment.SystemDirectory);
             if (string.IsNullOrEmpty(root)) root = Path.GetPathRoot(Env.UserProfile) ?? "/";
-            var d = new DriveInfo(root);
-            var label = OperatingSystem.IsWindows() ? (string.IsNullOrEmpty(d.VolumeLabel) ? d.Name.TrimEnd('\\') : $"{d.VolumeLabel} ({d.Name.TrimEnd('\\')})") : d.Name;
-            return new DiskUsage(label, d.TotalSize, d.AvailableFreeSpace);
+            return Usage(new DriveInfo(root));
+        }
+        catch (Exception) { return null; }
+    }
+
+    /// <summary>所有本机硬盘和插着的 U 盘 / 移动硬盘 (系统盘在最前面). 网络盘和光驱不算</summary>
+    public static List<DiskUsage> AllDisks()
+    {
+        var list = new List<DiskUsage>();
+        var sys = SystemDisk();
+        if (sys != null) list.Add(sys);
+        if (!OperatingSystem.IsWindows()) return list;
+        foreach (var d in DriveInfo.GetDrives())
+        {
+            try
+            {
+                if (!d.IsReady || d.DriveType is not (DriveType.Fixed or DriveType.Removable)) continue;
+                if (sys != null && Fs.SamePath(d.RootDirectory.FullName, sys.Root)) continue;
+                if (Usage(d) is { Total: > 0 } u) list.Add(u);
+            }
+            catch (Exception) { }
+        }
+        return list;
+    }
+
+    /// <summary>路径所在的盘 (找不到返回 null)</summary>
+    public static DiskUsage? DiskOf(string path)
+    {
+        try
+        {
+            var root = Path.GetPathRoot(path);
+            return string.IsNullOrEmpty(root) ? null : Usage(new DriveInfo(root));
+        }
+        catch (Exception) { return null; }
+    }
+
+    static DiskUsage? Usage(DriveInfo d)
+    {
+        try
+        {
+            var name = d.Name.TrimEnd('\\');
+            var label = OperatingSystem.IsWindows() && !string.IsNullOrEmpty(d.VolumeLabel) ? $"{d.VolumeLabel} ({name})" : name;
+            return new DiskUsage(label, d.TotalSize, d.AvailableFreeSpace, d.RootDirectory.FullName);
         }
         catch (Exception) { return null; }
     }

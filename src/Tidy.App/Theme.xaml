@@ -63,7 +63,7 @@
     </Style>
 
     <!-- 卡片 -->
-    <Style x:Key="Tidy.Card" TargetType="Border">
+    <Style x:Key="Tidy.CardBox" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Tidy.Card}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Tidy.Stroke}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -120,10 +120,10 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Padding" Value="18,9"/>
     </Style>
-    <Style x:Key="Tidy.Danger" TargetType="Button" BasedOn="{StaticResource Tidy.Primary}">
+    <Style x:Key="Tidy.DangerButton" TargetType="Button" BasedOn="{StaticResource Tidy.Primary}">
         <Setter Property="Background" Value="{DynamicResource Tidy.Danger}"/>
     </Style>
-    <Style x:Key="Tidy.Subtle" TargetType="Button" BasedOn="{StaticResource Tidy.Button}">
+    <Style x:Key="Tidy.SubtleButton" TargetType="Button" BasedOn="{StaticResource Tidy.Button}">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="6,3"/>

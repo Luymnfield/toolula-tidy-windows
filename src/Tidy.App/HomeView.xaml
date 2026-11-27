@@ -21,7 +21,7 @@
                     </StackPanel>
                 </StackPanel>
                 <Button Grid.Column="2" Style="{StaticResource Tidy.Plain}" Click="Machine_Click" Width="380">
-                    <Border Style="{StaticResource Tidy.Card}" Padding="18,14">
+                    <Border Style="{StaticResource Tidy.CardBox}" Padding="18,14">
                         <StackPanel>
                             <TextBlock Text="{Binding MachineTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding MachineSub}" Style="{StaticResource Tidy.Caption}" Margin="0,2,0,0"/>
@@ -32,12 +32,8 @@
                             </DockPanel>
                             <ProgressBar Height="6" Margin="0,4,0,8" Maximum="1" Value="{Binding Mem.UsedFraction, Mode=OneWay}"
                                          Foreground="{DynamicResource Tidy.Warn}" Background="{DynamicResource Tidy.Track}" BorderThickness="0"/>
-                            <DockPanel>
-                                <TextBlock Text="{Binding Disk.Name}" FontSize="12"/>
-                                <TextBlock Text="{Binding DiskText}" FontSize="12" HorizontalAlignment="Right" Foreground="{DynamicResource Tidy.Text2}"/>
-                            </DockPanel>
-                            <ProgressBar Height="6" Margin="0,4,0,8" Maximum="1" Value="{Binding Disk.UsedFraction, Mode=OneWay}"
-                                         Foreground="{DynamicResource Tidy.Accent}" Background="{DynamicResource Tidy.Track}" BorderThickness="0"/>
+                            <!-- 每个硬盘一行, 点一下打开它的空间地图 (HomeView.xaml.cs) -->
+                            <StackPanel x:Name="DiskList"/>
                             <DockPanel>
                                 <TextBlock Text="{Binding PressureText}" FontSize="12"/>
                                 <TextBlock Text="{local:T 查看内存 ›}" FontSize="12" HorizontalAlignment="Right" Foreground="{DynamicResource Tidy.Text2}"/>

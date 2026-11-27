@@ -36,22 +36,17 @@ jobs:
           if ($p.ExitCode -ne 0) { Write-Error "smoke test exit code $($p.ExitCode)"; exit 1 }
           if (-not (Select-String -Path $out -Pattern "SMOKE OK" -Quiet)) { exit 1 }
 
-      - name: Publish single-file exe (x64 + ARM64)
+      # 只发一个 x64 程序: 普通电脑直接运行, Windows 11 的 ARM 电脑 (骁龙等) 用系统自带的 x64 模拟运行.
+      # 用户不用知道自己的电脑是什么架构.
+      - name: Publish single-file exe (x64, also runs on Windows 11 ARM)
         shell: pwsh
         run: |
-          foreach ($rid in "win-x64", "win-arm64") {
-            dotnet publish src/Tidy.App -c Release -r $rid --self-contained true `
-              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
-              -o "artifacts/$rid"
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-          }
+          dotnet publish src/Tidy.App -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
+            -o "artifacts"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ToolulaTidy-win-x64
-          path: artifacts/win-x64/ToolulaTidy.exe
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ToolulaTidy-win-arm64
-          path: artifacts/win-arm64/ToolulaTidy.exe
+          name: ToolulaTidy
+          path: artifacts/ToolulaTidy.exe

@@ -32,6 +32,8 @@ public static class Fs
         if (string.IsNullOrEmpty(path) || string.IsNullOrEmpty(root)) return false;
         var p = Norm(path);
         var r = Norm(root);
+        // 盘符根目录 (E:\) 本身就以分隔符结尾
+        if (r.EndsWith('\\') || r.EndsWith('/')) return p.Length > r.Length && p.StartsWith(r, Cmp);
         return p.Length > r.Length + 1 && p.StartsWith(r, Cmp) && (p[r.Length] == '\\' || p[r.Length] == '/');
     }
 
@@ -41,7 +43,8 @@ public static class Fs
     public static int Depth(string path, string root)
     {
         if (!IsInside(path, root)) return -1;
-        var rel = Norm(path)[(Norm(root).Length + 1)..];
+        var r = Norm(root).TrimEnd('\\', '/');
+        var rel = Norm(path)[(r.Length + 1)..];
         return rel.Split('\\', '/').Length;
     }
 

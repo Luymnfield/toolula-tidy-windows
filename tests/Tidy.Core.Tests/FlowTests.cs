@@ -229,4 +229,26 @@ public class SystemTests
         Assert.NotNull(SystemInfo.SystemDisk());
         Assert.NotEmpty(MemoryInfo.RunningProcessNames());
     }
+
+    [WindowsFact]
+    public void TrimOwnProcesses()
+    {
+        // 普通权限下至少能整理自己 (测试进程) 的内存; 不结束任何进程
+        int before = System.Diagnostics.Process.GetProcesses().Length;
+        var r = MemoryInfo.Trim();
+        Assert.True(r.Processes > 0);
+        Assert.True(r.Freed >= 0);
+        Assert.InRange(System.Diagnostics.Process.GetProcesses().Length, before - 20, before + 20);
+    }
+
+    [Fact]
+    public void NetSpeedText()
+    {
+        var n = new NetSpeed();
+        n.Sample();
+        n.Sample();
+        Assert.True(n.UpPerSecond >= 0 && n.DownPerSecond >= 0);
+        Assert.Equal("0 K/s", NetSpeed.Short(0));
+        Assert.EndsWith("M/s", NetSpeed.Short(50 * 1024 * 1024));
+    }
 }

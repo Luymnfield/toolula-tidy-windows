@@ -120,6 +120,17 @@
   "pt": "%@ grupos duplicados",
   "ru": "Групп дубликатов: %@"
  },
+ "%@ 还剩 %@": {
+  "en": "%@: %@ free",
+  "zh-Hant": "%@ 還剩 %@",
+  "ja": "%@ の空き %@",
+  "ko": "%@ 남은 공간 %@",
+  "de": "%@: %@ frei",
+  "fr": "%@ : %@ libres",
+  "es": "%@: %@ libres",
+  "pt": "%@: %@ livres",
+  "ru": "%@: свободно %@"
+ },
  "%@，需要时可以从回收站放回去。": {
   "en": "%@. You can restore it from the Recycle Bin if needed.",
   "zh-Hant": "%@，需要時可以從資源回收筒還原。",
@@ -527,6 +538,17 @@
   "pt": "“%@” não foi desinstalado (talvez tenha sido cancelado)",
   "ru": "Программа «%@» еще не удалена (возможно, удаление отменено)"
  },
+ "「整理内存」只是让后台程序交还暂时不用的内存，不会结束程序；切回这些程序时可能会稍慢一下。": {
+  "en": "“Tidy Up Memory” only asks background apps to hand back memory they aren’t using right now. It doesn’t close anything, but switching back to those apps may feel a bit slower at first.",
+  "zh-Hant": "「整理記憶體」只是讓背景程式交還暫時不用的記憶體，不會結束程式；切回這些程式時可能會稍慢一下。",
+  "ja": "「メモリを整理」は、バックグラウンドのアプリに今使っていないメモリを返してもらうだけで、アプリを終了しません。そのアプリに戻ったとき、最初は少し遅く感じることがあります。",
+  "ko": "‘메모리 정리’는 백그라운드 앱이 지금 쓰지 않는 메모리를 돌려주게 할 뿐, 앱을 종료하지 않습니다. 그 앱으로 돌아갈 때 처음에는 조금 느릴 수 있습니다.",
+  "de": "„Arbeitsspeicher aufräumen“ bittet Hintergrund-Apps nur, gerade nicht benötigten Speicher zurückzugeben. Es wird nichts beendet, aber beim Zurückwechseln können diese Apps kurz langsamer reagieren.",
+  "fr": "« Optimiser la mémoire » demande seulement aux apps en arrière-plan de rendre la mémoire qu’elles n’utilisent pas. Rien n’est fermé, mais revenir à ces apps peut être un peu plus lent au début.",
+  "es": "«Optimizar memoria» solo pide a las apps en segundo plano que devuelvan la memoria que no usan. No cierra nada, pero al volver a esas apps pueden ir algo más lentas al principio.",
+  "pt": "“Otimizar memória” só pede aos apps em segundo plano que devolvam a memória que não estão usando. Nada é fechado, mas ao voltar para esses apps eles podem ficar um pouco mais lentos no início.",
+  "ru": "«Оптимизировать память» лишь просит фоновые программы вернуть неиспользуемую память. Ничего не закрывается, но при возврате к этим программам они поначалу могут работать чуть медленнее."
+ },
  "上次扫描 %@": {
   "en": "Last scan: %@",
   "zh-Hant": "上次掃描 %@",
@@ -851,7 +873,7 @@
   "zh-Hant": "記憶體",
   "ja": "メモリ",
   "ko": "메모리",
-  "de": "Speicher",
+  "de": "RAM",
   "fr": "Mémoire",
   "es": "Memoria",
   "pt": "Memória",
@@ -900,6 +922,17 @@
   "es": "La memoria es suficiente. Windows usa la memoria libre como caché, así que un uso alto no significa que falte.",
   "pt": "A memória é suficiente. O Windows usa a memória livre como cache, então um uso alto não significa que esteja faltando.",
   "ru": "Памяти достаточно. Windows использует свободную память как кэш, поэтому высокая загрузка не означает нехватку."
+ },
+ "内存已经很宽裕了": {
+  "en": "Memory already has plenty of room",
+  "zh-Hant": "記憶體已經很充裕了",
+  "ja": "メモリには十分な余裕があります",
+  "ko": "메모리가 이미 충분히 여유롭습니다",
+  "de": "Der Arbeitsspeicher hat bereits genug Luft",
+  "fr": "La mémoire est déjà largement suffisante",
+  "es": "La memoria ya tiene espacio de sobra",
+  "pt": "A memória já tem bastante espaço",
+  "ru": "Памяти и так достаточно"
  },
  "内存用得比较多。可以退出暂时不用的程序。": {
   "en": "Memory usage is fairly high. You can close apps you aren’t using right now.",
@@ -1154,27 +1187,27 @@
   "pt": "Lista só pacotes e arquivos compilados que podem ser gerados de novo; o código-fonte não é alterado. Projetos sem alterações há mais de 30 dias ficam marcados por padrão.",
   "ru": "Показываются только пакеты и результаты сборки, которые можно создать заново. Исходный код не затрагивается. Проекты без изменений более 30 дней отмечены по умолчанию."
  },
- "只找个人文件夹里你自己的文件（不含 AppData 和隐藏文件夹）。每组默认留下最早的那份，开发项目里的文件默认不勾选。": {
-  "en": "Only looks at your own files in your user folder (not AppData or hidden folders). By default, the oldest copy in each group is kept, and files in development projects aren’t selected.",
-  "zh-Hant": "只尋找使用者資料夾裡你自己的檔案（不含 AppData 和隱藏資料夾）。每組預設保留最早的那份，開發專案裡的檔案預設不勾選。",
-  "ja": "ユーザー フォルダー内のあなた自身のファイルだけを探します（AppData と隠しフォルダーは除く）。各グループでは既定で最も古いファイルを残し、開発プロジェクト内のファイルは既定で選択されません。",
-  "ko": "사용자 폴더에 있는 내 파일만 찾습니다(AppData 및 숨김 폴더 제외). 그룹마다 가장 오래된 파일을 기본으로 남기며, 개발 프로젝트 안의 파일은 기본적으로 선택하지 않습니다.",
-  "de": "Sucht nur nach deinen eigenen Dateien im Benutzerordner (ohne AppData und versteckte Ordner). Standardmäßig bleibt pro Gruppe die älteste Kopie erhalten; Dateien in Entwicklungsprojekten sind nicht ausgewählt.",
-  "fr": "Recherche uniquement vos propres fichiers dans votre dossier utilisateur (hors AppData et dossiers cachés). Par défaut, la copie la plus ancienne de chaque groupe est conservée et les fichiers des projets de développement ne sont pas cochés.",
-  "es": "Solo busca tus propios archivos en tu carpeta de usuario (sin AppData ni carpetas ocultas). De forma predeterminada se conserva la copia más antigua de cada grupo y los archivos de proyectos de desarrollo no se marcan.",
-  "pt": "Procura apenas seus próprios arquivos na sua pasta de usuário (sem AppData e pastas ocultas). Por padrão, a cópia mais antiga de cada grupo é mantida e os arquivos de projetos de desenvolvimento não são marcados.",
-  "ru": "Ищутся только ваши собственные файлы в папке пользователя (без AppData и скрытых папок). По умолчанию в каждой группе остается самая старая копия, а файлы в проектах разработки не отмечаются."
+ "只找个人文件夹和其他硬盘上你自己的文件（不含 AppData、系统和程序文件夹、隐藏文件夹）。每组默认留下最早的那份，开发项目里的文件默认不勾选。": {
+  "en": "Only looks at your own files in your user folder and on other drives (not AppData, system or program folders, or hidden folders). Each group keeps the oldest copy by default; files in development projects are unchecked by default.",
+  "zh-Hant": "只找個人資料夾和其他硬碟上你自己的檔案（不含 AppData、系統和程式資料夾、隱藏資料夾）。每組預設留下最早的那份，開發專案裡的檔案預設不勾選。",
+  "ja": "ユーザーフォルダーとほかのドライブにある自分のファイルだけを探します（AppData、システム・プログラムのフォルダー、隠しフォルダーは除く）。各グループでは最も古いものを残し、開発プロジェクト内のファイルは既定でチェックしません。",
+  "ko": "사용자 폴더와 다른 드라이브에 있는 내 파일만 찾습니다(AppData, 시스템·프로그램 폴더, 숨김 폴더 제외). 각 그룹은 기본적으로 가장 오래된 파일을 남기며, 개발 프로젝트 안의 파일은 기본적으로 선택하지 않습니다.",
+  "de": "Durchsucht nur deine eigenen Dateien im Benutzerordner und auf anderen Laufwerken (ohne AppData, System- und Programmordner sowie versteckte Ordner). Pro Gruppe bleibt standardmäßig die älteste Kopie erhalten; Dateien in Entwicklungsprojekten sind standardmäßig nicht ausgewählt.",
+  "fr": "Ne cherche que vos propres fichiers dans votre dossier utilisateur et sur les autres disques (hors AppData, dossiers système et programmes, et dossiers masqués). Chaque groupe garde par défaut la copie la plus ancienne ; les fichiers des projets de développement ne sont pas cochés par défaut.",
+  "es": "Solo busca tus propios archivos en tu carpeta de usuario y en otros discos (sin AppData, carpetas del sistema y de programas ni carpetas ocultas). Cada grupo conserva por defecto la copia más antigua; los archivos de proyectos de desarrollo no se marcan por defecto.",
+  "pt": "Procura apenas os seus próprios arquivos na pasta do usuário e em outros discos (sem AppData, pastas do sistema e de programas nem pastas ocultas). Cada grupo mantém por padrão a cópia mais antiga; arquivos em projetos de desenvolvimento ficam desmarcados por padrão.",
+  "ru": "Ищет только ваши собственные файлы в папке пользователя и на других дисках (без AppData, системных и программных папок, а также скрытых папок). В каждой группе по умолчанию остаётся самая старая копия; файлы в проектах разработки по умолчанию не отмечены."
  },
- "只找个人文件夹里的文件（不含 AppData 和隐藏文件夹）。默认不勾选，删除的文件会移到回收站。": {
-  "en": "Only looks in your user folder (not AppData or hidden folders). Nothing is selected by default, and deleted files go to the Recycle Bin.",
-  "zh-Hant": "只尋找使用者資料夾裡的檔案（不含 AppData 和隱藏資料夾）。預設不勾選，刪除的檔案會移到資源回收筒。",
-  "ja": "ユーザー フォルダー内のファイルだけを探します（AppData と隠しフォルダーは除く）。既定では選択されず、削除したファイルはごみ箱に移動します。",
-  "ko": "사용자 폴더의 파일만 찾습니다(AppData 및 숨김 폴더 제외). 기본적으로 선택되지 않으며, 삭제한 파일은 휴지통으로 이동합니다.",
-  "de": "Sucht nur im Benutzerordner (ohne AppData und versteckte Ordner). Nichts ist vorausgewählt; gelöschte Dateien kommen in den Papierkorb.",
-  "fr": "Recherche uniquement dans votre dossier utilisateur (hors AppData et dossiers cachés). Rien n’est coché par défaut et les fichiers supprimés vont dans la Corbeille.",
-  "es": "Solo busca en tu carpeta de usuario (sin AppData ni carpetas ocultas). No hay nada marcado de forma predeterminada y los archivos eliminados van a la Papelera de reciclaje.",
-  "pt": "Procura apenas na sua pasta de usuário (sem AppData e pastas ocultas). Nada vem marcado, e os arquivos excluídos vão para a Lixeira.",
-  "ru": "Поиск только в папке пользователя (без AppData и скрытых папок). По умолчанию ничего не отмечено, удаленные файлы перемещаются в корзину."
+ "只找个人文件夹和其他硬盘上你自己的文件（不含 AppData、系统和程序文件夹、隐藏文件夹）。默认不勾选，删除的文件会移到回收站。": {
+  "en": "Only looks at your own files in your user folder and on other drives (not AppData, system or program folders, or hidden folders). Nothing is checked by default, and removed files go to the Recycle Bin.",
+  "zh-Hant": "只找個人資料夾和其他硬碟上你自己的檔案（不含 AppData、系統和程式資料夾、隱藏資料夾）。預設不勾選，刪除的檔案會移到資源回收筒。",
+  "ja": "ユーザーフォルダーとほかのドライブにある自分のファイルだけを探します（AppData、システム・プログラムのフォルダー、隠しフォルダーは除く）。既定ではチェックされず、削除したファイルはごみ箱に移動します。",
+  "ko": "사용자 폴더와 다른 드라이브에 있는 내 파일만 찾습니다(AppData, 시스템·프로그램 폴더, 숨김 폴더 제외). 기본적으로 선택되지 않으며, 삭제한 파일은 휴지통으로 이동합니다.",
+  "de": "Durchsucht nur deine eigenen Dateien im Benutzerordner und auf anderen Laufwerken (ohne AppData, System- und Programmordner sowie versteckte Ordner). Standardmäßig ist nichts ausgewählt; entfernte Dateien landen im Papierkorb.",
+  "fr": "Ne cherche que vos propres fichiers dans votre dossier utilisateur et sur les autres disques (hors AppData, dossiers système et programmes, et dossiers masqués). Rien n’est coché par défaut, et les fichiers supprimés vont dans la Corbeille.",
+  "es": "Solo busca tus propios archivos en tu carpeta de usuario y en otros discos (sin AppData, carpetas del sistema y de programas ni carpetas ocultas). Nada se marca por defecto y los archivos eliminados van a la Papelera de reciclaje.",
+  "pt": "Procura apenas os seus próprios arquivos na pasta do usuário e em outros discos (sem AppData, pastas do sistema e de programas nem pastas ocultas). Nada vem marcado por padrão, e os arquivos removidos vão para a Lixeira.",
+  "ru": "Ищет только ваши собственные файлы в папке пользователя и на других дисках (без AppData, системных и программных папок, а также скрытых папок). По умолчанию ничего не отмечено, удалённые файлы попадают в корзину."
  },
  "只支持 Windows": {
   "en": "Windows only",
@@ -1825,6 +1858,17 @@
   "pt": "Abrir",
   "ru": "Открыть"
  },
+ "打开 Toolula Tidy": {
+  "en": "Open Toolula Tidy",
+  "zh-Hant": "打開 Toolula Tidy",
+  "ja": "Toolula Tidy を開く",
+  "ko": "Toolula Tidy 열기",
+  "de": "Toolula Tidy öffnen",
+  "fr": "Ouvrir Toolula Tidy",
+  "es": "Abrir Toolula Tidy",
+  "pt": "Abrir o Toolula Tidy",
+  "ru": "Открыть Toolula Tidy"
+ },
  "打开 Windows 的「应用」设置…": {
   "en": "Open Apps in Windows Settings…",
   "zh-Hant": "開啟 Windows 的「應用程式」設定…",
@@ -1869,16 +1913,16 @@
   "pt": "Analisando…",
   "ru": "Проверка…"
  },
- "找出个人文件夹里占地方的大文件": {
-  "en": "Find large files taking up space in your home folder",
-  "zh-Hant": "找出個人資料夾中佔空間的大型檔案",
-  "ja": "ホームフォルダ内の場所をとる大きなファイルを探します",
-  "ko": "홈 폴더에서 공간을 많이 차지하는 큰 파일을 찾습니다",
-  "de": "Große Dateien im Benutzerordner finden, die viel Platz belegen",
-  "fr": "Trouvez les gros fichiers qui encombrent votre dossier de départ",
-  "es": "Encuentra archivos grandes en tu carpeta personal",
-  "pt": "Encontre arquivos grandes na sua pasta pessoal",
-  "ru": "Поиск больших файлов в Вашей папке пользователя"
+ "找出个人文件夹和其他硬盘上占地方的大文件": {
+  "en": "Find big files taking up space in your user folder and on other drives",
+  "zh-Hant": "找出個人資料夾和其他硬碟上佔空間的大檔案",
+  "ja": "ユーザーフォルダーとほかのドライブで場所を取っている大きなファイルを探します",
+  "ko": "사용자 폴더와 다른 드라이브에서 공간을 많이 차지하는 큰 파일을 찾습니다",
+  "de": "Große Dateien im Benutzerordner und auf anderen Laufwerken finden",
+  "fr": "Trouver les gros fichiers qui prennent de la place dans votre dossier utilisateur et sur les autres disques",
+  "es": "Encuentra archivos grandes que ocupan espacio en tu carpeta de usuario y en otros discos",
+  "pt": "Encontre arquivos grandes que ocupam espaço na pasta do usuário e em outros discos",
+  "ru": "Найти большие файлы в папке пользователя и на других дисках"
  },
  "找到 %@ 项（%@），卸载后一起移到回收站": {
   "en": "Found %@ items (%@); they’ll be moved to the Recycle Bin after uninstalling",
@@ -1979,6 +2023,17 @@
   "pt": "A operação foi cancelada",
   "ru": "Операция отменена"
  },
+ "整理内存": {
+  "en": "Tidy Up Memory",
+  "zh-Hant": "整理記憶體",
+  "ja": "メモリを整理",
+  "ko": "메모리 정리",
+  "de": "Arbeitsspeicher aufräumen",
+  "fr": "Optimiser la mémoire",
+  "es": "Optimizar memoria",
+  "pt": "Otimizar memória",
+  "ru": "Оптимизировать память"
+ },
  "文件已经不存在了": {
   "en": "The file no longer exists",
   "zh-Hant": "檔案已不存在",
@@ -2022,6 +2077,17 @@
   "es": "Los registros e informes de fallos solo sirven para diagnosticar problemas; puedes eliminarlos sin preocupación.",
   "pt": "Registros e relatórios de falhas servem só para diagnosticar problemas; pode limpar sem preocupação.",
   "ru": "Журналы и отчеты о сбоях нужны только для диагностики, их можно смело удалить."
+ },
+ "显示悬浮窗": {
+  "en": "Show Floating Widget",
+  "zh-Hant": "顯示懸浮窗",
+  "ja": "フローティングウィジェットを表示",
+  "ko": "플로팅 위젯 표시",
+  "de": "Schwebendes Widget anzeigen",
+  "fr": "Afficher le widget flottant",
+  "es": "Mostrar widget flotante",
+  "pt": "Mostrar widget flutuante",
+  "ru": "Показать плавающий виджет"
  },
  "最近 2 分钟": {
   "en": "Last 2 Minutes",
@@ -2088,6 +2154,17 @@
   "es": "Buscar archivos duplicados",
   "pt": "Buscar arquivos duplicados",
   "ru": "Поиск дубликатов"
+ },
+ "查看「%@」的空间地图": {
+  "en": "View the space map of “%@”",
+  "zh-Hant": "查看「%@」的空間地圖",
+  "ja": "「%@」のスペースマップを見る",
+  "ko": "‘%@’의 공간 지도 보기",
+  "de": "Speicherplatzkarte von „%@“ anzeigen",
+  "fr": "Voir la carte de l’espace de « %@ »",
+  "es": "Ver el mapa de espacio de «%@»",
+  "pt": "Ver o mapa de espaço de “%@”",
+  "ru": "Карта места на «%@»"
  },
  "查看内存 ›": {
   "en": "View memory ›",
@@ -2584,6 +2661,17 @@
   "pt": "Esvaziar Seleção",
   "ru": "Удалить выбранное"
  },
+ "点一下：让后台程序交还暂时不用的内存": {
+  "en": "Click: have background apps hand back memory they aren’t using right now",
+  "zh-Hant": "點一下：讓背景程式交還暫時不用的記憶體",
+  "ja": "クリック：バックグラウンドのアプリに今使っていないメモリを返してもらいます",
+  "ko": "클릭: 백그라운드 앱이 지금 쓰지 않는 메모리를 돌려주게 합니다",
+  "de": "Klicken: Hintergrund-Apps geben gerade nicht benötigten Arbeitsspeicher zurück",
+  "fr": "Cliquer : les apps en arrière-plan rendent la mémoire qu’elles n’utilisent pas",
+  "es": "Clic: las apps en segundo plano devuelven la memoria que no usan ahora",
+  "pt": "Clique: os apps em segundo plano devolvem a memória que não estão usando",
+  "ru": "Нажмите: фоновые программы вернут память, которую сейчас не используют"
+ },
  "登录时": {
   "en": "At login",
   "zh-Hant": "登入時",
@@ -2649,17 +2737,6 @@
   "es": "Descubre qué ocupa espacio, carpeta a carpeta",
   "pt": "Veja o que ocupa espaço, pasta por pasta",
   "ru": "Посмотрите, что занимает место, уровень за уровнем"
- },
- "硬盘还剩 %@": {
-  "en": "%@ free on disk",
-  "zh-Hant": "硬碟還剩 %@",
-  "ja": "ディスクの空き %@",
-  "ko": "디스크 남은 공간 %@",
-  "de": "Noch %@ frei",
-  "fr": "%@ disponibles sur le disque",
-  "es": "Quedan %@ en el disco",
-  "pt": "Restam %@ no disco",
-  "ru": "Свободно на диске: %@"
  },
  "确认清理？": {
   "en": "Clean Selected Items?",
@@ -2732,7 +2809,7 @@
   "zh-Hant": "空間",
   "ja": "容量",
   "ko": "공간",
-  "de": "Speicher",
+  "de": "Platz",
   "fr": "Espace",
   "es": "Espacio",
   "pt": "Espaço",
@@ -2792,6 +2869,17 @@
   "es": "Las aplicaciones vuelven a crear la caché automáticamente después de borrarla. Las aplicaciones abiertas se desmarcaron automáticamente. En la carpeta temporal solo se limpian los archivos de más de 24 horas.",
   "pt": "Os aplicativos recriam o cache automaticamente depois que ele é excluído. Os aplicativos abertos foram desmarcados automaticamente. Na pasta temporária, só são limpos arquivos com mais de 24 horas.",
   "ru": "Программы автоматически создают кэш заново после удаления. Запущенные программы автоматически исключены. Во временной папке очищаются только файлы старше 24 часов."
+ },
+ "腾出了 %@ 内存": {
+  "en": "Freed up %@ of memory",
+  "zh-Hant": "騰出了 %@ 記憶體",
+  "ja": "%@ のメモリを空けました",
+  "ko": "메모리 %@를 확보했습니다",
+  "de": "%@ Arbeitsspeicher freigegeben",
+  "fr": "%@ de mémoire libérés",
+  "es": "Se liberaron %@ de memoria",
+  "pt": "%@ de memória liberados",
+  "ru": "Освобождено %@ памяти"
  },
  "语言": {
   "en": "Language",
@@ -2957,6 +3045,17 @@
   "es": "Volver a calcular",
   "pt": "Recalcular",
   "ru": "Пересчитать"
+ },
+ "隐藏悬浮窗": {
+  "en": "Hide Floating Widget",
+  "zh-Hant": "隱藏懸浮窗",
+  "ja": "フローティングウィジェットを隠す",
+  "ko": "플로팅 위젯 숨기기",
+  "de": "Schwebendes Widget ausblenden",
+  "fr": "Masquer le widget flottant",
+  "es": "Ocultar widget flotante",
+  "pt": "Ocultar widget flutuante",
+  "ru": "Скрыть плавающий виджет"
  },
  "需要「释放内存」吗？": {
   "en": "Do You Need to “Free Up Memory”?",

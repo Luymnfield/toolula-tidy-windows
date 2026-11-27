@@ -32,6 +32,46 @@ public partial class HomeView : UserControl
             row.Children.Add(Build.Text(s, 12.5, "Tidy.Text2", wrap: true));
             SafetyList.Children.Add(row);
         }
+        BuildDisks();
+        vm.PropertyChanged += OnVm;
+        Unloaded += (_, _) => vm.PropertyChanged -= OnVm;
+        Loaded += (_, _) => { vm.PropertyChanged -= OnVm; vm.PropertyChanged += OnVm; BuildDisks(); };
+    }
+
+    void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainVm.Disks) or "" or null) BuildDisks();
+    }
+
+    /// <summary>电脑信息卡片里的硬盘: 每个盘一行, 点一下打开它的空间地图</summary>
+    void BuildDisks()
+    {
+        DiskList.Children.Clear();
+        foreach (var d in vm.Disks)
+        {
+            var stack = new StackPanel();
+            var head = new DockPanel();
+            var name = Build.Text(d.Name, 12);
+            name.TextTrimming = TextTrimming.CharacterEllipsis;
+            var text = Build.Text(d.Text, 12, "Tidy.Text2");
+            DockPanel.SetDock(text, Dock.Right);
+            head.Children.Add(text);
+            head.Children.Add(name);
+            stack.Children.Add(head);
+            var bar = new ProgressBar { Height = 6, Margin = new Thickness(0, 4, 0, 0), Maximum = 1, Value = d.UsedFraction, BorderThickness = new Thickness(0) };
+            bar.SetResourceReference(ForegroundProperty, d.BarBrush);
+            bar.SetResourceReference(BackgroundProperty, "Tidy.Track");
+            stack.Children.Add(bar);
+            var row = new Border { Child = stack, Padding = new Thickness(6, 3, 6, 5), Margin = new Thickness(-6, 0, -6, 3), CornerRadius = new CornerRadius(6), Background = System.Windows.Media.Brushes.Transparent };
+            var b = new Button { Content = row, ToolTip = L("查看「%@」的空间地图", d.Name) };
+            b.SetResourceReference(StyleProperty, "Tidy.Plain");
+            AutomationPropertiesHelper.Set(b, "disk-" + d.Root, d.Name);
+            var root = d.Root;
+            b.Click += (_, e) => { e.Handled = true; vm.OpenSpace(root); };
+            b.MouseEnter += (_, _) => row.SetResourceReference(Border.BackgroundProperty, "Tidy.Subtle");
+            b.MouseLeave += (_, _) => row.Background = System.Windows.Media.Brushes.Transparent;
+            DiskList.Children.Add(b);
+        }
     }
 
     /// <summary>主页上的卡片: 图标 + 标题 + 说明 + 右边的大小 / 状态</summary>
@@ -66,7 +106,7 @@ public partial class HomeView : UserControl
         Grid.SetColumn(right, 2);
         grid.Children.Add(right);
         var border = new Border { Child = grid, Padding = new Thickness(16), Margin = new Thickness(8), MinHeight = 84 };
-        border.SetResourceReference(StyleProperty, "Tidy.Card");
+        border.SetResourceReference(StyleProperty, "Tidy.CardBox");
         var b = new Button { Content = border };
         b.SetResourceReference(StyleProperty, "Tidy.Plain");
         AutomationPropertiesHelper.Set(b, "card-" + title, title);

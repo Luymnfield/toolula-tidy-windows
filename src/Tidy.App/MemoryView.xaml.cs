@@ -35,7 +35,37 @@ public partial class MemoryView : UserControl, IPage
         Loaded += (_, _) => { vm.Memory.PropertyChanged -= OnMemChanged; vm.Memory.PropertyChanged += OnMemChanged; DrawSpark(); };
     }
 
-    public void OnShown() => _ = vm.Memory.RefreshGroups();
+    public void OnShown()
+    {
+        _ = vm.Memory.RefreshGroups();
+        UpdateFloatButton();
+    }
+
+    void UpdateFloatButton() =>
+        FloatButton.Content = ((App)Application.Current).FloatShown ? L("隐藏悬浮窗") : L("显示悬浮窗");
+
+    async void Free_Click(object sender, RoutedEventArgs e)
+    {
+        FreeButton.IsEnabled = false;
+        try
+        {
+            // 悬浮窗开着就经过它, 让环也播放动画
+            var r = ((App)Application.Current).Float is { } f ? await f.Free() : await vm.FreeMemory();
+            if (r != null) vm.Show(MainVm.FreedText(r));
+        }
+        finally
+        {
+            FreeButton.IsEnabled = true;
+            _ = vm.Memory.RefreshGroups();
+        }
+    }
+
+    void Float_Click(object sender, RoutedEventArgs e)
+    {
+        var app = (App)Application.Current;
+        app.SetFloat(!app.FloatShown);
+        UpdateFloatButton();
+    }
 
     void OnMemChanged(object? sender, PropertyChangedEventArgs e)
     {

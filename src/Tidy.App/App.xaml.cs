@@ -84,7 +84,50 @@ public partial class App : Application
         var w = new MainWindow(vm);
         MainWindow = w;
         w.Show();
+        if (vm.Settings.ShowFloat) SetFloat(true, save: false);
         _ = vm.Scan(Categories.Quick);
+    }
+
+    // MARK: 悬浮窗
+
+    FloatWindow? floatWin;
+    public bool FloatShown => floatWin != null;
+
+    public void SetFloat(bool on, bool save = true, bool offscreen = false)
+    {
+        if (vm == null) return;
+        if (save) { vm.Settings.ShowFloat = on; vm.SaveSettings(); }
+        if (on && floatWin == null)
+        {
+            floatWin = new FloatWindow(vm) { Offscreen = offscreen };
+            floatWin.Closed += (_, _) => floatWin = null;
+            floatWin.Show();
+        }
+        else if (!on && floatWin != null)
+        {
+            floatWin.Close();
+            // 主窗口已经关了 (只剩悬浮窗在运行): 一起退出
+            if (MainWindow is { IsVisible: false }) Quit();
+        }
+    }
+
+    internal FloatWindow? Float => floatWin;
+
+    /// <summary>从悬浮窗打开主窗口 (关掉后藏起来的也能再显示出来)</summary>
+    public void OpenMain(Section? page)
+    {
+        if (vm == null || MainWindow is not MainWindow w) return;
+        if (page is Section s) vm.Page = s;
+        if (!w.IsVisible) w.Show();
+        if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+        w.Activate();
+    }
+
+    public void Quit()
+    {
+        if (MainWindow is MainWindow w) w.ForceClose = true;
+        floatWin?.Close();
+        Shutdown();
     }
 
     /// <summary>换语言: 用新语言重建窗口 (位置和大小不变), 已经扫描的结果重新整理</summary>
@@ -107,8 +150,16 @@ public partial class App : Application
             Left = old.Left, Top = old.Top, Width = old.Width, Height = old.Height, WindowState = old.WindowState,
         };
         MainWindow = w;
-        w.Show();
+        if (old.IsVisible) w.Show();
+        old.ForceClose = true;
         old.Close();
+        // 悬浮窗也用新语言重建 (位置不变)
+        if (floatWin != null)
+        {
+            bool off = floatWin.Offscreen;
+            floatWin.Close();
+            SetFloat(true, save: false, offscreen: off);
+        }
     }
 
     internal void AttachForSmokeTest(MainVm model) => vm = model;

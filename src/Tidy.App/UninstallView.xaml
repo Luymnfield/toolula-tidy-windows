@@ -21,7 +21,7 @@
                 </StackPanel>
                 <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Tidy.Stroke}" BorderThickness="0,1,0,0" Padding="14,8">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.Subtle}" Click="Reload_Click" ToolTip="{local:T 刷新列表}">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.SubtleButton}" Click="Reload_Click" ToolTip="{local:T 刷新列表}">
                             <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE72C;"/>
                         </Button>
                         <TextBlock Text="{Binding CountText}" Style="{StaticResource Tidy.Caption}" VerticalAlignment="Center"/>
@@ -90,7 +90,7 @@
                     <StackPanel Margin="16,0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource Tidy.H1}"/>
                         <TextBlock Text="{Binding Selected.Subtitle}" Style="{StaticResource Tidy.Secondary}"/>
-                        <Button Style="{StaticResource Tidy.Subtle}" HorizontalAlignment="Left" Padding="0,2" Click="OpenLocation_Click"
+                        <Button Style="{StaticResource Tidy.SubtleButton}" HorizontalAlignment="Left" Padding="0,2" Click="OpenLocation_Click"
                                 Visibility="{Binding SelectedLocation, Converter={StaticResource TextVis}}">
                             <TextBlock Text="{Binding SelectedLocation}" Style="{StaticResource Tidy.Caption}" TextDecorations="Underline"/>
                         </Button>
@@ -112,7 +112,7 @@
                                         <Image DockPanel.Dock="Left" Width="24" Height="24" Margin="4,0,10,0"
                                                Source="{Binding RevealPath, Converter={StaticResource Icon}}"/>
                                         <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.Subtle}" Click="RevealLeftover_Click"
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.SubtleButton}" Click="RevealLeftover_Click"
                                                 ToolTip="{local:T 在资源管理器中显示}">
                                             <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE721;"/>
                                         </Button>
@@ -129,7 +129,7 @@
             </DockPanel>
             <Border Grid.Row="2" BorderBrush="{DynamicResource Tidy.Stroke}" BorderThickness="0,1,0,0" Padding="28,12" Background="{DynamicResource Tidy.Card}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.Danger}" MinWidth="130" Click="Uninstall_Click"
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.DangerButton}" MinWidth="130" Click="Uninstall_Click"
                             IsEnabled="{Binding CanUninstall}" AutomationProperties.AutomationId="uninstall-button">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE74D;" Margin="0,0,8,0"/>

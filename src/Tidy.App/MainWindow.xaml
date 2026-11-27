@@ -38,7 +38,7 @@
                             <TextBlock Text="{Binding DiskFreeText}" FontSize="9.5" Foreground="{DynamicResource Tidy.Text3}" TextAlignment="Center" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="SettingsButton" Style="{StaticResource Tidy.Subtle}" Click="Settings_Click" HorizontalAlignment="Center"
+                    <Button x:Name="SettingsButton" Style="{StaticResource Tidy.SubtleButton}" Click="Settings_Click" HorizontalAlignment="Center"
                             Padding="10,6" AutomationProperties.AutomationId="settings">
                         <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE713;" FontSize="16"/>
                     </Button>

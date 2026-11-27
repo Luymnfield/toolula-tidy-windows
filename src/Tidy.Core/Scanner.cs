@@ -274,6 +274,15 @@ public static class Scanner
             .Where(d => !Fs.IsHidden(d) && !skip.Contains(Path.GetFileName(d), Fs.PathComparer)).ToList();
     }
 
+    /// <summary>找大文件 / 重复文件的范围: 个人文件夹 + 其他本机硬盘上你自己的文件夹 (跳过系统 / 程序位置和隐藏的)</summary>
+    public static List<string> UserDataRoots()
+    {
+        var list = PersonalRoots();
+        foreach (var root in Safety.OtherDriveRoots())
+            list.AddRange(Fs.ChildDirs(root).Where(d => !Fs.IsHidden(d) && !Fs.IsReparsePoint(d) && Safety.IsOtherDriveFile(d)));
+        return list;
+    }
+
     static ScanOutput LargeFiles(ScanContext ctx)
     {
         var found = new ConcurrentBag<(string, long)>();
@@ -283,7 +292,7 @@ public static class Scanner
             FileThreshold = ctx.LargeThreshold,
             OnFile = (_, path, size) => found.Add((path, size)),
         };
-        Walker.Sizes(PersonalRoots(), o);
+        Walker.Sizes(UserDataRoots(), o);
         var items = found.OrderByDescending(f => f.Item2).Take(300).Select(f =>
         {
             var (path, size) = f;

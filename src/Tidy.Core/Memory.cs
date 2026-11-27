@@ -14,6 +14,56 @@ public sealed record MemorySnapshot(ulong Total, ulong Available, uint LoadPerce
     public Pressure Pressure => LoadPercent < 75 ? Pressure.Normal : LoadPercent < 90 ? Pressure.Elevated : Pressure.High;
 }
 
+/// <summary>整理内存的结果: Freed = 多出来的可用内存 (实际量出来的, 不是估计)</summary>
+public sealed record TrimResult(MemorySnapshot Before, MemorySnapshot After, long Freed, int Processes);
+
+/// <summary>网速: 所有正在用的网卡 (不含回环和隧道) 每秒收发的字节数</summary>
+public sealed class NetSpeed
+{
+    long lastSent = -1, lastRecv = -1;
+    long lastTicks;
+
+    public double UpPerSecond { get; private set; }
+    public double DownPerSecond { get; private set; }
+
+    public void Sample()
+    {
+        long sent = 0, recv = 0;
+        try
+        {
+            foreach (var n in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (n.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                if (n.NetworkInterfaceType is System.Net.NetworkInformation.NetworkInterfaceType.Loopback
+                    or System.Net.NetworkInformation.NetworkInterfaceType.Tunnel) continue;
+                var s = n.GetIPStatistics();
+                sent += s.BytesSent;
+                recv += s.BytesReceived;
+            }
+        }
+        catch (Exception) { return; }
+        long now = Stopwatch.GetTimestamp();
+        if (lastSent >= 0)
+        {
+            double secs = Math.Max(0.2, (double)(now - lastTicks) / Stopwatch.Frequency);
+            UpPerSecond = Math.Max(0, sent - lastSent) / secs;
+            DownPerSecond = Math.Max(0, recv - lastRecv) / secs;
+        }
+        lastSent = sent; lastRecv = recv; lastTicks = now;
+    }
+
+    /// <summary>短格式, 放得进窄窄的悬浮窗: 0 K/s, 5.2 K/s, 12 M/s</summary>
+    public static string Short(double bytesPerSecond)
+    {
+        double k = bytesPerSecond / 1024;
+        if (k < 0.05) return "0 K/s";
+        if (k < 10) return $"{k:0.0} K/s";
+        if (k < 1000) return $"{k:0} K/s";
+        double m = k / 1024;
+        return m < 10 ? $"{m:0.0} M/s" : $"{m:0} M/s";
+    }
+}
+
 public static class PressureText
 {
     public static string Title(this Pressure p) => p switch
@@ -122,6 +172,37 @@ public static class MemoryInfo
             }
         }
         return set;
+    }
+
+    /// <summary>
+    /// 整理内存: 让后台程序把暂时不用的内存交还给系统 (EmptyWorkingSet), 不结束任何程序, 不丢数据.
+    /// 只处理自己有权限的进程 (普通权限下就是自己账户的程序), 跳过正在最前面使用的程序.
+    /// 代价: 切回这些程序时, 要用的内存会重新读回来, 第一下可能稍慢.
+    /// </summary>
+    public static TrimResult Trim()
+    {
+        var before = Read();
+        int trimmed = 0;
+        if (OperatingSystem.IsWindows())
+        {
+            int fg = Native.ForegroundProcessId();
+            foreach (var p in Process.GetProcesses())
+            {
+                using (p)
+                {
+                    try
+                    {
+                        if (p.Id is 0 or 4 || p.Id == fg) continue;
+                        if (Native.TrimWorkingSet(p.Id)) trimmed++;
+                    }
+                    catch (Exception) { }
+                }
+            }
+            Thread.Sleep(700);   // 交还的内存要过一会儿才算进「可用」
+        }
+        var after = Read();
+        long freed = (long)after.Available - (long)before.Available;
+        return new TrimResult(before, after, Math.Max(0, freed), trimmed);
     }
 
     /// <summary>退出一组进程. force: 强制结束 (不保存). 返回没能结束的原因</summary>

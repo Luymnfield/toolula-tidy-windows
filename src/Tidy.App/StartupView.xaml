@@ -14,11 +14,11 @@
                         <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE72E;" Foreground="{DynamicResource Tidy.Text3}"
                                    Visibility="{Binding IsLocked, Converter={StaticResource Vis}}" ToolTip="{local:T 需要管理员权限}"/>
                     </Grid>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.Subtle}" Click="Remove_Click" Margin="4,0"
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.SubtleButton}" Click="Remove_Click" Margin="4,0"
                             Visibility="{Binding CanRemove, Converter={StaticResource Vis}}" ToolTip="{local:T 删除这个启动项}">
                         <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE74D;"/>
                     </Button>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.Subtle}" Click="Reveal_Click" Margin="4,0" ToolTip="{local:T 在资源管理器中显示}">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.SubtleButton}" Click="Reveal_Click" Margin="4,0" ToolTip="{local:T 在资源管理器中显示}">
                         <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE721;"/>
                     </Button>
                     <Border DockPanel.Dock="Right" Style="{StaticResource Tidy.Badge}" Visibility="{Binding ProgramMissing, Converter={StaticResource Vis}}">

@@ -111,6 +111,37 @@ internal static class Native
         finally { CloseHandle(h); }
     }
 
+    // ---- 整理内存 ----
+    const uint PROCESS_SET_QUOTA = 0x0100;
+
+    [DllImport("kernel32.dll", EntryPoint = "K32EmptyWorkingSet", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    static extern bool EmptyWorkingSet(IntPtr process);
+
+    [DllImport("user32.dll")]
+    static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int pid);
+
+    /// <summary>让一个进程把暂时不用的内存交还给系统. 没有权限 (别的用户 / 系统进程) 返回 false</summary>
+    public static bool TrimWorkingSet(int pid)
+    {
+        var h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SET_QUOTA, false, pid);
+        if (h == IntPtr.Zero) return false;
+        try { return EmptyWorkingSet(h); }
+        finally { CloseHandle(h); }
+    }
+
+    /// <summary>当前在最前面的窗口所属的进程 (正在用的程序)</summary>
+    public static int ForegroundProcessId()
+    {
+        var w = GetForegroundWindow();
+        if (w == IntPtr.Zero) return 0;
+        GetWindowThreadProcessId(w, out int pid);
+        return pid;
+    }
+
     // ---- 电源 (判断是不是笔记本) ----
     [StructLayout(LayoutKind.Sequential)]
     public struct SYSTEM_POWER_STATUS

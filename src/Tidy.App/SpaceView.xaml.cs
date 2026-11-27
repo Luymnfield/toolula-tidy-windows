@@ -50,7 +50,7 @@ public partial class SpaceView : UserControl, IPage
         rootList = space.Roots();
         foreach (var (name, _) in rootList) roots.Items.Add(name);
         roots.SelectedIndex = 0;
-        roots.SelectionChanged += (_, _) => { if (roots.SelectedIndex >= 0) space.SetRoot(rootList[roots.SelectedIndex].Path); };
+        roots.SelectionChanged += (_, _) => { if (!syncing && roots.SelectedIndex >= 0) space.SetRoot(rootList[roots.SelectedIndex].Path); };
         bar.Children.Add(refresh);
         bar.Children.Add(roots);
         bar.Children.Add(crumbs);
@@ -65,7 +65,21 @@ public partial class SpaceView : UserControl, IPage
     public void OnShown()
     {
         space.Start();
+        SyncRootBox();
         Redraw();
+    }
+
+    bool syncing;
+
+    /// <summary>从别处 (主页的硬盘) 打开时, 下拉框跟着显示现在的起点, 不重新计算</summary>
+    void SyncRootBox()
+    {
+        if (space.Trail.Count == 0) return;
+        int i = rootList.FindIndex(r => Fs.SamePath(r.Path, space.Trail[0]));
+        if (i < 0 || i == roots.SelectedIndex) return;
+        syncing = true;
+        roots.SelectedIndex = i;
+        syncing = false;
     }
 
     void OnSpaceChanged(object? sender, PropertyChangedEventArgs e)
@@ -85,7 +99,7 @@ public partial class SpaceView : UserControl, IPage
             int index = i;
             bool last = i == space.Trail.Count - 1;
             var b = new Button { Content = space.NameOf(space.Trail[i]), IsEnabled = !last, Padding = new Thickness(6, 2, 6, 2) };
-            b.SetResourceReference(StyleProperty, "Tidy.Subtle");
+            b.SetResourceReference(StyleProperty, "Tidy.SubtleButton");
             if (last) { b.FontWeight = FontWeights.SemiBold; b.SetResourceReference(ForegroundProperty, "Tidy.Text"); }
             b.Click += (_, _) => space.Back(index);
             crumbs.Children.Add(b);

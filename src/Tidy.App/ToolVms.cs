@@ -368,7 +368,7 @@ public sealed class DuplicatesVm(MainVm main) : ObservableObject
             {
                 try
                 {
-                    if (!Safety.IsPersonalFile(f.Path)) throw new TidyException(L("不在允许清理的位置：%@", f.Path));
+                    if (!Safety.IsUserFile(f.Path)) throw new TidyException(L("不在允许清理的位置：%@", f.Path));
                     var to = RecycleBin.Recycle(f.Path);
                     if (to != null) res.Moves.Add(new Move(f.Path, to));
                     res.Freed += f.Size;
@@ -406,7 +406,10 @@ public sealed class SpaceVm(MainVm main) : ObservableObject
 
     public string Current => Trail.Count > 0 ? Trail[^1] : Env.UserProfile;
     public string TotalText => Loading && Nodes.Count == 0 ? "—" : Bytes.Format(Nodes.Sum(n => n.Size));
-    public string FreeText => main.Disk is { } d ? L("硬盘还剩 %@", Bytes.Format(d.Free)) : " ";
+    /// <summary>正在看的这个盘还剩多少 (看 E 盘时显示 E 盘的)</summary>
+    public string FreeText =>
+        (main.Disks.Select(r => r.Disk).FirstOrDefault(d => d.Root.Length > 0 && Fs.SamePath(d.Root, Path.GetPathRoot(Current) ?? "")) ?? main.Disk) is { } d
+            ? L("%@ 还剩 %@", d.Name, Bytes.Format(d.Free)) : " ";
 
     /// <summary>可以选的起点: 个人文件夹和每个硬盘</summary>
     public List<(string Name, string Path)> Roots()
@@ -459,6 +462,7 @@ public sealed class SpaceVm(MainVm main) : ObservableObject
     async Task Load(string path)
     {
         Raise(nameof(Current));
+        Raise(nameof(FreeText));
         if (cache.TryGetValue(path, out var c))
         {
             Loading = false;
@@ -489,7 +493,7 @@ public sealed class SpaceVm(MainVm main) : ObservableObject
     }
 
     /// <summary>可以从空间地图里直接移到回收站的: 和「大文件」一样, 只限个人文件夹里你自己的文件</summary>
-    public bool CanTrash(MapNode n) => n.Others == 0 && n.Path.Length > 0 && Safety.IsPersonalFile(n.Path);
+    public bool CanTrash(MapNode n) => n.Others == 0 && n.Path.Length > 0 && Safety.IsUserFile(n.Path);
 
     public async Task Trash(MapNode n)
     {

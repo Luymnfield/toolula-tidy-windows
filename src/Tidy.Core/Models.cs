@@ -72,7 +72,7 @@ public static class Categories
         CategoryKind.Browser => L("Chrome、Edge、Firefox 等浏览器的网页缓存，不动书签和密码"),
         CategoryKind.Downloads => L("下载文件夹里很久没碰过的文件，需要你自己挑"),
         CategoryKind.RecycleBin => L("清空回收站，才会真正腾出空间"),
-        CategoryKind.LargeFiles => L("找出个人文件夹里占地方的大文件"),
+        CategoryKind.LargeFiles => L("找出个人文件夹和其他硬盘上占地方的大文件"),
         _ => "",
     };
 
@@ -85,7 +85,7 @@ public static class Categories
         CategoryKind.Browser => L("只清理网页缓存，不会动书签、密码、历史记录和登录状态。正在运行的浏览器需要先退出。"),
         CategoryKind.Downloads => L("这些是你自己下载的文件，默认都不勾选，请看清楚再选。删除的文件会移到回收站。"),
         CategoryKind.RecycleBin => L("清空后无法恢复，请确认里面没有还要用的东西。"),
-        CategoryKind.LargeFiles => L("只找个人文件夹里的文件（不含 AppData 和隐藏文件夹）。默认不勾选，删除的文件会移到回收站。"),
+        CategoryKind.LargeFiles => L("只找个人文件夹和其他硬盘上你自己的文件（不含 AppData、系统和程序文件夹、隐藏文件夹）。默认不勾选，删除的文件会移到回收站。"),
         _ => "",
     };
 

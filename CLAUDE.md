@@ -17,8 +17,9 @@ Mac 版 Toolula Tidy（SwiftUI，仓库 `Luymnfield/toolula-tidy`）的 Windows 
 4. 运行 `src\Tidy.App\bin\Debug\net10.0-windows\ToolulaTidy.exe` 看能不能打开；打不开就看 crash.log / 调试器，找到原因修好。
 5. 冒烟测试：`ToolulaTidy.exe --smoke-test smoke.txt`，最后一行必须是 `SMOKE OK`（会打开所有页面 × 10 种语言 × 白天/夜间，在临时的假个人文件夹里扫描、清理、撤销）。
 6. 手动把每个页面点一遍，看排版（不同缩放比例 100% / 125% / 150%）、深色模式、长语言（德语、俄语）。
-7. 发布单文件 exe：见 workflow 里的 `dotnet publish ... -r win-x64 / win-arm64 --self-contained -p:PublishSingleFile=true`，
-   放到 GitHub Release（预发布 `v1.0.0-testN`）给用户测试。
+7. 发布单文件 exe：见 workflow 里的 `dotnet publish ... -r win-x64 --self-contained -p:PublishSingleFile=true`，
+   放到 GitHub Release（预发布 `v1.0.0-testN`）给用户测试。只发一个 `ToolulaTidy.exe`（x64）：
+   Windows 11 的 ARM 电脑用系统自带的 x64 模拟运行，用户不用分辨自己的电脑架构。
 
 ## 结构
 - `src/Tidy.Core`（net10.0，和界面无关）：扫描 `Scanner` / `ProjectJunk`、安全检查 `Safety`、清理 `Cleaner`、
@@ -26,7 +27,8 @@ Mac 版 Toolula Tidy（SwiftUI，仓库 `Luymnfield/toolula-tidy`）的 Windows 
   启动项 `Startup`（Run 键 + 启动文件夹 + StartupApproved，和任务管理器同一个开关）、`Duplicates`、`DiskMap`（方块图排版）、
   `MemoryInfo`、`SystemInfo`、翻译 `Loc`、设置和清理记录 `Store.cs`（`%LOCALAPPDATA%\ToolulaTidy\`）。
 - `src/Tidy.App`（WPF，net10.0-windows）：`MainWindow`（左侧栏 + 页面 + 底部提示条）、各页面 `*View.xaml`、
-  `MainVm` / `ToolVms`（界面状态）、`Theme.xaml` + `ThemeManager`（颜色都用 DynamicResource，白天/夜间整组替换；
+  `MainVm` / `ToolVms`（界面状态）、`FloatWindow`（桌面悬浮窗：内存环点一下整理内存 = `MemoryInfo.Trim`，
+  只让后台程序交还暂时不用的内存、不结束程序；网速；可清理大小；不抢焦点、全屏时自动隐藏，设置里「显示悬浮窗」）、`Theme.xaml` + `ThemeManager`（颜色都用 DynamicResource，白天/夜间整组替换；
   系统控件用 .NET 的 Fluent 主题，加载失败就用经典样式）、`Dialogs`（确认框和失败详情）、`SmokeTest`。
 - `tests/Tidy.Core.Tests`：xUnit，每个测试在临时的「假个人文件夹」里（`Env.UseFakeHome`），永远不碰真实文件。
 

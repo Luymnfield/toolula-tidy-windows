@@ -129,7 +129,7 @@
                                         <Image DockPanel.Dock="Left" Width="28" Height="28" Margin="4,0,12,0"
                                                Source="{Binding RevealPath, Converter={StaticResource Icon}}"/>
                                         <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" FontWeight="SemiBold" MinWidth="84" TextAlignment="Right" VerticalAlignment="Center"/>
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.Subtle}" Click="Reveal_Click" Margin="8,0,0,0"
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Tidy.SubtleButton}" Click="Reveal_Click" Margin="8,0,0,0"
                                                 ToolTip="{local:T 在资源管理器中显示}">
                                             <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE721;"/>
                                         </Button>

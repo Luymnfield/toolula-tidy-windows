@@ -43,7 +43,7 @@ public static class Safety
             case CategoryKind.RecycleBin:
                 return Fs.IsInside(p, RecycleBin.FallbackDir);
             case CategoryKind.LargeFiles:
-                return IsPersonalFile(p);
+                return IsUserFile(p);
             default:
                 return false;
         }
@@ -59,6 +59,72 @@ public static class Safety
             && !Fs.IsInside(p, Env.AppDataRoot) && !Fs.SamePath(p, Env.AppDataRoot)
             && !Fs.IsInside(p, Path.Combine(Env.UserProfile, "Toolula"))
             && !Fs.IsInside(p, RecycleBin.FallbackDir);
+    }
+
+    /// <summary>你自己的文件: 个人文件夹里的, 或其他本机硬盘 (D:、E:…) 上的. 大文件 / 重复文件 / 空间地图用, 永远只移到回收站</summary>
+    public static bool IsUserFile(string path) => IsPersonalFile(path) || IsOtherDriveFile(path);
+
+    /// <summary>
+    /// 其他本机硬盘的根目录 (不是系统盘的固定硬盘). U 盘、移动硬盘不算: 它们常常没有回收站, 删了就找不回来.
+    /// 测试时可以换成临时文件夹.
+    /// </summary>
+    public static Func<IReadOnlyList<string>> OtherDriveRoots { get; set; } = DefaultOtherDriveRoots;
+
+    static IReadOnlyList<string> DefaultOtherDriveRoots()
+    {
+        if (!OperatingSystem.IsWindows() || Env.IsFake) return [];
+        var sys = Path.GetPathRoot(Environment.SystemDirectory) ?? "";
+        var list = new List<string>();
+        foreach (var d in DriveInfo.GetDrives())
+        {
+            try
+            {
+                if (d.DriveType == DriveType.Fixed && d.IsReady && !Fs.SamePath(d.RootDirectory.FullName, sys))
+                    list.Add(d.RootDirectory.FullName);
+            }
+            catch (Exception) { }
+        }
+        return list;
+    }
+
+    /// <summary>其他硬盘上第一层的系统 / 程序位置: 整个都不碰</summary>
+    public static readonly HashSet<string> DriveSystemNames = new(Fs.PathComparer)
+    {
+        "Windows", "Windows.old", "Program Files", "Program Files (x86)", "ProgramData", "Users", "Documents and Settings",
+        "System Volume Information", "Recovery", "PerfLogs", "Config.Msi", "MSOCache", "Boot", "EFI",
+        "WindowsApps", "WpSystem", "XboxGames", "OneDriveTemp",
+        "pagefile.sys", "hiberfil.sys", "swapfile.sys", "bootmgr", "BOOTNXT", "DumpStack.log", "DumpStack.log.tmp",
+    };
+
+    /// <summary>
+    /// 其他本机硬盘上你自己的文件: 不是盘的根目录本身, 不在系统 / 程序位置里 ($Recycle.Bin 等以 $ 开头的也不碰),
+    /// 第一层不是系统属性的项目, 路径上没有链接 / 连接点.
+    /// </summary>
+    public static bool IsOtherDriveFile(string path)
+    {
+        string p;
+        try { p = Fs.Norm(path); }
+        catch (Exception) { return false; }
+        var root = OtherDriveRoots().FirstOrDefault(r => Fs.IsInside(p, r));
+        if (root == null) return false;
+        var rel = p[Fs.Norm(root).TrimEnd('\\', '/').Length..].TrimStart('\\', '/');
+        var parts = rel.Split('\\', '/');
+        var top = parts[0];
+        if (top.StartsWith('$') || DriveSystemNames.Contains(top)) return false;
+        var topPath = Path.Combine(root, top);
+        try
+        {
+            if ((File.GetAttributes(topPath) & FileAttributes.System) != 0) return false;
+        }
+        catch (Exception) { return false; }
+        // 不经过链接 / 连接点 (指到别处的位置不碰); 项目本身是链接时, 移到回收站只移走链接
+        var dir = topPath;
+        for (int i = 1; i < parts.Length; i++)
+        {
+            if (Fs.IsReparsePoint(dir)) return false;
+            dir = Path.Combine(dir, parts[i]);
+        }
+        return true;
     }
 
     static IEnumerable<string> AppDataBases() => [Env.LocalAppData, Env.RoamingAppData, Env.LocalLow];

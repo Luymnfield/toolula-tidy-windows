@@ -52,6 +52,7 @@ public static class SmokeTest
             Check(Directory.Exists(cache), "undo put the cache back");
 
             // 3. 每一页、每种语言、两种主题都能打开
+            app.SetFloat(true, save: false, offscreen: true);   // 悬浮窗也跟着每种语言、主题重建
             foreach (var theme in new[] { "light", "dark" })
             {
                 ThemeManager.Apply(theme);
@@ -73,6 +74,14 @@ public static class SmokeTest
                 }
             }
             Loc.SetLanguage("zh-Hans");
+            Check(app.Float != null, "floating widget shown");
+            if (app.Float != null)
+            {
+                var freed = WaitFor(app.Float.Free());
+                Check(freed != null && freed.Processes > 0, "memory tidied from widget");
+            }
+            app.SetFloat(false, save: false);
+            Check(app.Float == null, "floating widget hidden");
 
             // 4. 工具页面的功能
             Wait(vm.Dups.Scan());
@@ -143,6 +152,12 @@ public static class SmokeTest
         timeout.Stop();
         if (t.IsFaulted) throw t.Exception!.GetBaseException();
         if (!t.IsCompleted) throw new TimeoutException("task did not finish");
+    }
+
+    static T WaitFor<T>(Task<T> t)
+    {
+        Wait(t);
+        return t.Result;
     }
 
     static void Pump()

@@ -21,8 +21,19 @@ public partial class MainWindow : Window
         BuildRail();
         vm.PageChanged += ShowPage;
         Closed += (_, _) => vm.PageChanged -= ShowPage;
+        Closing += OnClosing;
         ShowPage();
         PreviewKeyDown += OnKey;
+    }
+
+    /// <summary>真的关掉 (换语言重建、退出). 否则悬浮窗开着时, 关主窗口只是藏起来, 悬浮窗继续工作</summary>
+    public bool ForceClose { get; set; }
+
+    void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (ForceClose || !((App)Application.Current).FloatShown) return;
+        e.Cancel = true;
+        Hide();
     }
 
     void OnKey(object sender, KeyEventArgs e)
@@ -149,6 +160,10 @@ public partial class MainWindow : Window
             theme.Items.Add(item);
         }
         menu.Items.Add(theme);
+        var app = (App)Application.Current;
+        var floating = new MenuItem { Header = L("显示悬浮窗"), IsCheckable = true, IsChecked = app.FloatShown };
+        floating.Click += (_, _) => app.SetFloat(floating.IsChecked);
+        menu.Items.Add(floating);
 
         // 「语言」后面总带上英文 Language, 看不懂当前语言的人也能找到
         var lang = new MenuItem { Header = Loc.Language == "en" ? "Language" : L("语言") + " · Language" };

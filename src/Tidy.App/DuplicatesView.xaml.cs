@@ -39,7 +39,7 @@ public partial class DuplicatesView : UserControl, IPage
         DockPanel.SetDock(combo, Dock.Right);
         bar.Children.Add(scan);
         bar.Children.Add(combo);
-        bar.Children.Add(Build.Text(L("只找个人文件夹里你自己的文件（不含 AppData 和隐藏文件夹）。每组默认留下最早的那份，开发项目里的文件默认不勾选。"), 13, "Tidy.Text2", wrap: true));
+        bar.Children.Add(Build.Text(L("只找个人文件夹和其他硬盘上你自己的文件（不含 AppData、系统和程序文件夹、隐藏文件夹）。每组默认留下最早的那份，开发项目里的文件默认不勾选。"), 13, "Tidy.Text2", wrap: true));
         Header.Bar = bar;
     }
 

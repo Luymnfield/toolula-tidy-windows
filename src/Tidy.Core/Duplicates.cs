@@ -44,7 +44,7 @@ public static class Duplicates
             FileThreshold = minSize,
             OnFile = (_, p, size) => paths.Add((p, size)),
         };
-        Walker.Sizes(Scanner.PersonalRoots(), o);
+        Walker.Sizes(Scanner.UserDataRoots(), o);
 
         // 2. 按大小分组 (只在云端的文件已经被跳过, 不会触发下载)
         var sameSize = paths.GroupBy(p => p.Size).Where(g => g.Count() > 1).ToList();
@@ -107,7 +107,7 @@ public static class Duplicates
         var dir = Path.GetDirectoryName(path);
         var visited = new List<string>();
         bool result = false;
-        while (!string.IsNullOrEmpty(dir) && Fs.IsInside(dir, Env.UserProfile))
+        while (!string.IsNullOrEmpty(dir) && (Fs.IsInside(dir, Env.UserProfile) || Safety.IsOtherDriveFile(dir)))
         {
             if (cache != null && cache.TryGetValue(dir, out var known)) { result = known; break; }
             visited.Add(dir);

@@ -134,6 +134,8 @@ public sealed class MainVm : ObservableObject
         Memory = new MemoryVm(this);
         Machine = SystemInfo.Read();
         Disk = SystemInfo.SystemDisk();
+        Disks = Disk != null ? [new DiskRow(Disk)] : [];
+        _ = RefreshDisks();
         Mem = MemoryInfo.Read();
         timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         int ticks = 0;
@@ -141,7 +143,7 @@ public sealed class MainVm : ObservableObject
         {
             Mem = MemoryInfo.Read();
             Memory.Tick(Page == Section.Memory);
-            if (++ticks % 15 == 0) Disk = SystemInfo.SystemDisk();
+            if (++ticks % 15 == 0) _ = RefreshDisks();
             Raise(nameof(Mem));
             Raise(nameof(PressureText));
             Raise(nameof(MemText));
@@ -207,6 +209,54 @@ public sealed class MainVm : ObservableObject
     public string DiskFreeText => Disk == null ? "" : L("剩 %@", Bytes.Format(Disk.Free));
     public string MemText => L("已用 %@ / %@", Bytes.Format(Mem.Used), Bytes.Format(Mem.Total));
     public string PressureText => L("内存压力：%@", Mem.Pressure.Title());
+
+    // MARK: 所有硬盘
+
+    List<DiskRow> disks = [];
+    /// <summary>所有硬盘 (主页卡片): 系统盘在最前面</summary>
+    public List<DiskRow> Disks { get => disks; private set => Set(ref disks, value); }
+
+    /// <summary>在后台读 (睡着的机械硬盘、U 盘可能要等一下才回应, 不卡界面)</summary>
+    public async Task RefreshDisks()
+    {
+        var all = await Task.Run(SystemInfo.AllDisks);
+        if (all.Count == 0) return;
+        Disk = all[0];
+        Disks = all.Select(d => new DiskRow(d)).ToList();
+    }
+
+    /// <summary>打开某个盘 (或文件夹) 的空间地图</summary>
+    public void OpenSpace(string root)
+    {
+        Space.SetRoot(root);
+        Page = Section.Space;
+    }
+
+    // MARK: 整理内存 (悬浮窗和内存页共用)
+
+    bool freeing;
+    public bool Freeing { get => freeing; private set => Set(ref freeing, value); }
+
+    /// <summary>让后台程序交还暂时不用的内存. 正在整理时再点没有反应 (返回 null)</summary>
+    public async Task<TrimResult?> FreeMemory()
+    {
+        if (Freeing) return null;
+        Freeing = true;
+        try
+        {
+            var r = await Task.Run(MemoryInfo.Trim);
+            Mem = r.After;
+            Memory.Tick(false);
+            Raise(nameof(PressureText));
+            Raise(nameof(MemText));
+            return r;
+        }
+        finally { Freeing = false; }
+    }
+
+    /// <summary>腾出不到 32 MB 就说「已经很宽裕」, 不夸大效果</summary>
+    public static string FreedText(TrimResult r) =>
+        r.Freed < 32L * 1024 * 1024 ? L("内存已经很宽裕了") : L("腾出了 %@ 内存", Bytes.Format(r.Freed));
 
     public void ReloadMachine()
     {
@@ -428,4 +478,16 @@ public sealed class MainVm : ObservableObject
         Space.Relocalize();
         Memory.RaiseAll();
     }
+}
+
+/// <summary>主页卡片里的一个硬盘</summary>
+public sealed class DiskRow(DiskUsage d)
+{
+    public DiskUsage Disk { get; } = d;
+    public string Name => Disk.Name;
+    public string Root => Disk.Root;
+    public double UsedFraction => Disk.UsedFraction;
+    public string Text => Ui.L("%@ 可用，共 %@", Bytes.Format(Disk.Free), Bytes.Format(Disk.Total));
+    /// <summary>快满了用橙色</summary>
+    public string BarBrush => Disk.AlmostFull ? "Tidy.Warn" : "Tidy.Accent";
 }

@@ -22,7 +22,7 @@ public static class Dialogs
         var cancel = new Button { Content = L("取消"), IsCancel = true, MinWidth = 90, Margin = new Thickness(0, 0, 10, 0) };
         cancel.SetResourceReference(FrameworkElement.StyleProperty, "Tidy.Button");
         var ok = new Button { Content = primary, IsDefault = !destructive, MinWidth = 110 };
-        ok.SetResourceReference(FrameworkElement.StyleProperty, destructive ? "Tidy.Danger" : "Tidy.Primary");
+        ok.SetResourceReference(FrameworkElement.StyleProperty, destructive ? "Tidy.DangerButton" : "Tidy.Primary");
         bool result = false;
         ok.Click += (_, _) => { result = true; w.Close(); };
         cancel.Click += (_, _) => w.Close();
