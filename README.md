@@ -44,5 +44,5 @@ ToolulaTidy.exe --fake-home %TEMP%\tidy-test
 
 ## Translations
 
-UI text is written in the code as `L("中文原文")` (in XAML: `{local:T 中文原文}`); the Simplified Chinese source text is the key, and translations live in `Localization/translations.json`.
+UI text is written in the code as `L("<source text>")` (in XAML: `{local:T <source text>}`). The source text (Simplified Chinese) is used as the key, and translations into the other languages live in `Localization/translations.json`.
 `python Localization/extract.py --check` reports missing translations.
