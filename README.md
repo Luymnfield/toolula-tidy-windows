@@ -4,6 +4,16 @@ A safe, fast cleaner for Windows (WPF, .NET 10, Windows 10 / 11).
 It ships as a single `ToolulaTidy.exe` (x64, self-contained, nothing to install): it runs directly on regular PCs, and Windows 11 on ARM (Snapdragon etc.) runs it through the built-in x64 emulation.
 It matches the Mac version of Toolula Tidy: it scans first and shows you everything; nothing is removed until you confirm. Items go to the Recycle Bin by default and every clean-up can be undone.
 
+## Screenshots
+
+| Home | Clean |
+|---|---|
+| ![Home: what can be cleaned, memory and every drive at a glance](docs/screenshots/home.png) | ![Clean: app caches with sizes, everything goes to the Recycle Bin](docs/screenshots/clean.png) |
+
+| Uninstall | Memory |
+|---|---|
+| ![Uninstall: the program plus the settings and data it leaves behind](docs/screenshots/uninstall.png) | ![Memory: usage, last 2 minutes and the apps using the most](docs/screenshots/memory.png) |
+
 ## Features
 
 - **Clean**: app caches (including temporary files and GPU shader caches), logs and crash reports, developer caches (npm / pip / NuGet / Gradle / Go…), dev project junk (`node_modules`, `.venv`, `bin/obj`, `target`…), browser caches (Chrome / Edge / Brave / Vivaldi / Opera / Firefox), old files in Downloads, Recycle Bin, large files
