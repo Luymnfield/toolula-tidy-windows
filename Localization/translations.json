@@ -549,6 +549,17 @@
   "pt": "“Otimizar memória” só pede aos apps em segundo plano que devolvam a memória que não estão usando. Nada é fechado, mas ao voltar para esses apps eles podem ficar um pouco mais lentos no início.",
   "ru": "«Оптимизировать память» лишь просит фоновые программы вернуть неиспользуемую память. Ничего не закрывается, но при возврате к этим программам они поначалу могут работать чуть медленнее."
  },
+ "上传": {
+  "en": "Upload",
+  "zh-Hant": "上傳",
+  "ja": "アップロード",
+  "ko": "업로드",
+  "de": "Upload",
+  "fr": "Envoi",
+  "es": "Subida",
+  "pt": "Upload",
+  "ru": "Отдача"
+ },
  "上次扫描 %@": {
   "en": "Last scan: %@",
   "zh-Hant": "上次掃描 %@",
@@ -559,6 +570,17 @@
   "es": "Último análisis: %@",
   "pt": "Última análise: %@",
   "ru": "Последняя проверка: %@"
+ },
+ "下载": {
+  "en": "Download",
+  "zh-Hant": "下載",
+  "ja": "ダウンロード",
+  "ko": "다운로드",
+  "de": "Download",
+  "fr": "Réception",
+  "es": "Bajada",
+  "pt": "Download",
+  "ru": "Загрузка"
  },
  "下载和大文件是你自己的文件，默认不勾选": {
   "en": "Downloads and large files are your own files, so they’re not selected by default",

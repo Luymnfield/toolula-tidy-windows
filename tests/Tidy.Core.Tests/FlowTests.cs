@@ -250,5 +250,9 @@ public class SystemTests
         Assert.True(n.UpPerSecond >= 0 && n.DownPerSecond >= 0);
         Assert.Equal("0 K/s", NetSpeed.Short(0));
         Assert.EndsWith("M/s", NetSpeed.Short(50 * 1024 * 1024));
+        Assert.Equal(("0", "K/s"), NetSpeed.Split(0));
+        Assert.Equal(("44", "K/s"), NetSpeed.Split(44 * 1024));
+        Assert.Equal("M/s", NetSpeed.Split(50 * 1024 * 1024).Unit);
+        Assert.True(NetSpeed.Split(999 * 1024).Value.Length <= 4, "要放得进细细的悬浮窗");
     }
 }

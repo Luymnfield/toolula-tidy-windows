@@ -1,6 +1,7 @@
 # Toolula Tidy for Windows
 
-A safe, fast cleaner for Windows (WPF, .NET 10, Windows 10 / 11, x64 and ARM64).
+A safe, fast cleaner for Windows (WPF, .NET 10, Windows 10 / 11).
+It ships as a single `ToolulaTidy.exe` (x64, self-contained, nothing to install): it runs directly on regular PCs, and Windows 11 on ARM (Snapdragon etc.) runs it through the built-in x64 emulation.
 It matches the Mac version of Toolula Tidy: it scans first and shows you everything; nothing is removed until you confirm. Items go to the Recycle Bin by default and every clean-up can be undone.
 
 ## Features
@@ -8,15 +9,17 @@ It matches the Mac version of Toolula Tidy: it scans first and shows you everyth
 - **Clean**: app caches (including temporary files and GPU shader caches), logs and crash reports, developer caches (npm / pip / NuGet / Gradle / Go…), dev project junk (`node_modules`, `.venv`, `bin/obj`, `target`…), browser caches (Chrome / Edge / Brave / Vivaldi / Opera / Firefox), old files in Downloads, Recycle Bin, large files
 - **Uninstall programs**: runs the program's own uninstaller, then moves what it left behind in AppData / ProgramData / the Start menu / the desktop to the Recycle Bin
 - **Startup items**: programs that run at sign-in (registry Run keys and the Startup folder), with an on/off switch (the same switch Task Manager uses); items whose program no longer exists can be removed
-- **Duplicate files**: compares size first, then the beginning and end, then the full content (SHA-256); at least one copy per group is always kept; files inside dev projects are unchecked by default
-- **Space map**: a treemap of your user folder or a whole drive; click into folders level by level
-- **Memory**: memory usage, the last 2 minutes of history, and the programs using the most (can be closed or ended)
+- **Duplicate files**: searches your user folder and other internal drives; compares size first, then the beginning and end, then the full content (SHA-256); at least one copy per group is always kept; files inside dev projects are unchecked by default
+- **Space map**: a treemap of your user folder or any drive; click into folders level by level. The home page lists every drive, and clicking one opens its map
+- **Memory**: memory usage, the last 2 minutes of history, and the programs using the most (can be closed or ended); "Tidy up memory" asks background apps to hand back memory they are not using (nothing is closed)
+- **Floating widget**: a slim, dark, translucent strip showing memory, network speed and how much can be cleaned; click the memory ring to tidy up memory. Always on top without stealing focus, hidden while an app is fullscreen, snaps to the screen edge (Settings → "Show floating widget")
 - **Undo**: every clean-up, leftover removal and startup-item removal can be put back (restored from the Recycle Bin to its original location)
 - **10 languages**: follows the system language or choose one in Settings; light and dark mode
 
 ## Safety
 
 - Runs with normal (non-administrator) rights and only touches allowed locations in your user folder; never system folders or Program Files (uninstalling is done by the program's own uninstaller)
+- Your own files on other internal drives (D:, E:…) can be moved to the Recycle Bin from the space map, large files and duplicates. Windows, Program Files, ProgramData, WindowsApps, folders starting with `$`, system files and folders with the System attribute are never touched; USB sticks and external drives are view-only
 - Every item's location is checked again right before it is removed; symbolic links and junctions are never followed
 - OneDrive files that exist only in the cloud are never read (so they are not downloaded)
 - Caches of running programs are unchecked automatically; Downloads, large files and duplicates are only ever moved to the Recycle Bin
@@ -33,8 +36,8 @@ src/Tidy.App/bin/Release/net10.0-windows/ToolulaTidy.exe --smoke-test smoke.txt 
 
 It also builds on macOS / Linux (`EnableWindowsTargeting`), where the platform-independent unit tests can run too.
 
-On every push, GitHub Actions builds the app on Windows, runs all tests and the smoke test, and produces single-file
-`ToolulaTidy.exe` builds (x64 and ARM64) that you can download from the Artifacts section of the Actions page.
+On every push, GitHub Actions builds the app on Windows, runs all tests and the smoke test, and produces the single-file
+`ToolulaTidy.exe` that you can download from the Artifacts section of the Actions page. Releases are on the Releases page.
 
 For manual testing you can use a fake user folder so your real files are never touched:
 

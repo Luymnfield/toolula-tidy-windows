@@ -52,7 +52,15 @@ public sealed class NetSpeed
         lastSent = sent; lastRecv = recv; lastTicks = now;
     }
 
-    /// <summary>短格式, 放得进窄窄的悬浮窗: 0 K/s, 5.2 K/s, 12 M/s</summary>
+    /// <summary>拆成数字和单位, 悬浮窗里分两行显示: ("3.8", "K/s")</summary>
+    public static (string Value, string Unit) Split(double bytesPerSecond)
+    {
+        var s = Short(bytesPerSecond);
+        int sp = s.IndexOf(' ');
+        return sp > 0 ? (s[..sp], s[(sp + 1)..]) : (s, "");
+    }
+
+    /// <summary>短格式 (提示里): 0 K/s, 5.2 K/s, 12 M/s</summary>
     public static string Short(double bytesPerSecond)
     {
         double k = bytesPerSecond / 1024;

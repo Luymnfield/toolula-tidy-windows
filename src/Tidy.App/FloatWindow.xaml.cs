@@ -38,9 +38,8 @@ public partial class FloatWindow : Window
     {
         this.vm = vm;
         InitializeComponent();
-        CleanTitle.Text = L("清理");
         LogoButton.ToolTip = L("打开 Toolula Tidy");
-        CleanButton.ToolTip = L("可清理");
+        CleanTitle.Text = L("清理");
         shown = target = vm.Mem.UsedFraction;
 
         vm.PropertyChanged += OnVm;
@@ -55,8 +54,6 @@ public partial class FloatWindow : Window
         };
 
         Ring.MouseEnter += (_, _) => Ring.ToolTip = RingTip();
-        CleanButton.MouseEnter += (_, _) => CleanBox.SetResourceReference(Border.BackgroundProperty, "Tidy.Subtle");
-        CleanButton.MouseLeave += (_, _) => CleanBox.Background = Brushes.Transparent;
         Capsule.ContextMenu = BuildMenu();
         Capsule.ContextMenuOpening += (_, _) => Capsule.ContextMenu = BuildMenu();
 
@@ -75,14 +72,16 @@ public partial class FloatWindow : Window
     void Tick()
     {
         net.Sample();
-        UpText.Text = NetSpeed.Short(net.UpPerSecond);
-        DownText.Text = NetSpeed.Short(net.DownPerSecond);
+        (UpText.Text, UpUnit.Text) = NetSpeed.Split(net.UpPerSecond);
+        (DownText.Text, DownUnit.Text) = NetSpeed.Split(net.DownPerSecond);
+        UpText.ToolTip = L("上传") + " " + NetSpeed.Short(net.UpPerSecond);
+        DownText.ToolTip = L("下载") + " " + NetSpeed.Short(net.DownPerSecond);
         if (!Offscreen) HideWhenFullscreen();
     }
 
     void Refresh()
     {
-        CleanSub.Text = vm.RailCleanText;
+        CleanButton.ToolTip = L("清理") + " · " + vm.RailCleanText;
         if (vm.Freeing) return;           // 整理中: 环在转, 结果出来再更新
         SetTarget(vm.Mem.UsedFraction);
         ColorArc();
@@ -92,8 +91,9 @@ public partial class FloatWindow : Window
     void ShowPercent()
     {
         BigText.FontFamily = (FontFamily)FindResource("Tidy.Font");
+        BigText.FontSize = 11.5;
         BigText.Text = $"{Math.Round(shown * 100):0}";
-        SmallText.Text = "%";
+        SmallText.Text = "";   // 只显示数字 (和任务栏小工具一样), 百分比和用量在提示里
         BigText.SetResourceReference(TextBlock.ForegroundProperty, "Tidy.Text");
     }
 
@@ -144,7 +144,7 @@ public partial class FloatWindow : Window
     /// <summary>从 12 点方向开始, 顺时针画到 shown</summary>
     void DrawArc()
     {
-        const double c = 27, r = 24.5;
+        const double c = 17, r = 15.75;   // 环 34×34, 线宽 2.5
         double f = Math.Clamp(shown, 0, 1);
         if (f <= 0.001) { Arc.Data = null; return; }
         if (f >= 0.999) { Arc.Data = new EllipseGeometry(new Point(c, c), r, r); return; }
@@ -166,7 +166,7 @@ public partial class FloatWindow : Window
         resultTimer = null;
 
         // 整理中: 环转起来, 外圈发光
-        var spin = new RotateTransform(0, 27, 27);
+        var spin = new RotateTransform(0, 17, 17);
         Arc.RenderTransform = spin;
         spin.BeginAnimation(RotateTransform.AngleProperty,
             new DoubleAnimation(0, 360, TimeSpan.FromSeconds(0.9)) { RepeatBehavior = RepeatBehavior.Forever });
@@ -192,6 +192,7 @@ public partial class FloatWindow : Window
         {
             BigText.FontFamily = (FontFamily)FindResource("Tidy.Font");
             var (num, unit) = SplitSize(r.Freed);
+            BigText.FontSize = num.Length >= 3 ? 9.5 : 11;   // 「−380」要放进细环里
             BigText.Text = "−" + num;
             SmallText.Text = unit;
         }

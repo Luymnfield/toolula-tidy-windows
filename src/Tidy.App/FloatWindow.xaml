@@ -1,4 +1,4 @@
-<Window x:Class="Toolula.Tidy.App.FloatWindow"
+﻿<Window x:Class="Toolula.Tidy.App.FloatWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Toolula.Tidy.App"
@@ -6,76 +6,109 @@
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize" SizeToContent="WidthAndHeight"
         ShowActivated="False" UseLayoutRounding="True"
         FontFamily="{DynamicResource Tidy.Font}" Foreground="{DynamicResource Tidy.Text}" TextOptions.TextFormattingMode="Display">
-    <!-- 外面留 12 的透明边, 放阴影 -->
-    <Border x:Name="Capsule" Margin="12" Width="66" CornerRadius="33" Padding="0,9,0,10"
-            Background="{DynamicResource Tidy.Card}" BorderBrush="{DynamicResource Tidy.Stroke}" BorderThickness="1"
+    <Window.Resources>
+        <!--
+            悬浮窗固定用深色半透明 (不跟主程序的白天 / 夜间): 盖在浅色网页和深色桌面上都看得清.
+            这里的颜色覆盖同名的全局颜色, 里面所有 DynamicResource 都用这一套.
+        -->
+        <SolidColorBrush x:Key="Tidy.FloatBg" Color="#D6262A33"/>
+        <SolidColorBrush x:Key="Tidy.Stroke" Color="#1FFFFFFF"/>
+        <SolidColorBrush x:Key="Tidy.Text" Color="#F4F6F8"/>
+        <SolidColorBrush x:Key="Tidy.Text2" Color="#BCC3CC"/>
+        <SolidColorBrush x:Key="Tidy.Text3" Color="#8B939E"/>
+        <SolidColorBrush x:Key="Tidy.Track" Color="#2EFFFFFF"/>
+        <SolidColorBrush x:Key="Tidy.Subtle" Color="#1FFFFFFF"/>
+        <SolidColorBrush x:Key="Tidy.Accent" Color="#4FD68F"/>
+        <SolidColorBrush x:Key="Tidy.AccentSoft" Color="#384FD68F"/>
+        <SolidColorBrush x:Key="Tidy.Warn" Color="#FFB054"/>
+        <SolidColorBrush x:Key="Tidy.Danger" Color="#FF6B66"/>
+        <local:TextToVisibility x:Key="TextVis"/>
+        <!-- 展开后的小图标按钮 -->
+        <Style x:Key="MiniButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="12" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Tidy.Subtle}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Tidy.AccentSoft}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- 外面留 12 的透明边, 放阴影. 细长的胶囊: 什么都常驻显示 -->
+    <Border x:Name="Capsule" Margin="12" Width="42" CornerRadius="21" Padding="0,7,0,7"
+            Background="{DynamicResource Tidy.FloatBg}" BorderBrush="{DynamicResource Tidy.Stroke}" BorderThickness="1"
             MouseLeftButtonDown="Drag_Down" MouseMove="Drag_Move" MouseLeftButtonUp="Drag_Up">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.22"/>
+            <DropShadowEffect BlurRadius="10" ShadowDepth="1.5" Opacity="0.16"/>
         </Border.Effect>
         <StackPanel>
             <!-- 打开主窗口 -->
-            <Button x:Name="LogoButton" Style="{StaticResource Tidy.Plain}" Click="Open_Click" HorizontalAlignment="Center"
+            <Button x:Name="LogoButton" Style="{StaticResource MiniButton}" Click="Open_Click" Width="30" Height="30"
                     AutomationProperties.AutomationId="float-open">
-                <Image Source="/Assets/logo.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Image Source="/Assets/logo.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/>
             </Button>
 
             <!-- 内存环: 点一下整理内存 -->
-            <Grid x:Name="Ring" Width="54" Height="54" Margin="0,9,0,0" Background="Transparent" Cursor="Hand"
+            <Grid x:Name="Ring" Width="34" Height="34" Margin="0,6,0,0" Background="Transparent" Cursor="Hand"
                   AutomationProperties.AutomationId="float-free">
                 <Grid.RenderTransform>
-                    <ScaleTransform x:Name="RingScale" CenterX="27" CenterY="27"/>
+                    <ScaleTransform x:Name="RingScale" CenterX="17" CenterY="17"/>
                 </Grid.RenderTransform>
-                <Ellipse x:Name="Halo" Margin="-4" Opacity="0" Fill="{DynamicResource Tidy.AccentSoft}"/>
-                <Ellipse StrokeThickness="5" Stroke="{DynamicResource Tidy.Track}" Margin="2.5"/>
-                <Path x:Name="Arc" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <Ellipse x:Name="Halo" Margin="-3" Opacity="0" Fill="{DynamicResource Tidy.AccentSoft}"/>
+                <Ellipse StrokeThickness="2.5" Stroke="{DynamicResource Tidy.Track}" Margin="1.25"/>
+                <Path x:Name="Arc" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                 <StackPanel x:Name="Center" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock x:Name="BigText" FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" LineHeight="18"
-                               LineStackingStrategy="BlockLineHeight"/>
-                    <TextBlock x:Name="SmallText" FontSize="9" HorizontalAlignment="Center" Foreground="{DynamicResource Tidy.Text2}"
-                               LineHeight="10" LineStackingStrategy="BlockLineHeight"/>
+                    <TextBlock x:Name="BigText" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center"
+                               LineHeight="12" LineStackingStrategy="BlockLineHeight"/>
+                    <!-- 只在显示结果时有字 (MB / GB); 没字时不占位置, 数字正好在环中间 -->
+                    <TextBlock x:Name="SmallText" FontSize="6.5" HorizontalAlignment="Center" Foreground="{DynamicResource Tidy.Text3}"
+                               LineHeight="7" LineStackingStrategy="BlockLineHeight"
+                               Visibility="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource TextVis}}"/>
                 </StackPanel>
             </Grid>
 
-            <Rectangle Height="1" Margin="14,10,14,8" Fill="{DynamicResource Tidy.Stroke}"/>
+            <Rectangle Height="1" Margin="10,9,10,7" Fill="{DynamicResource Tidy.Stroke}"/>
 
-            <!-- 网速 -->
-            <Grid Margin="9,0,7,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition/>
-                    <RowDefinition Height="6"/>
-                    <RowDefinition/>
-                </Grid.RowDefinitions>
-                <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE74A;" FontSize="9" VerticalAlignment="Center"
+            <!-- 网速: 箭头, 数字, 下面一行小字单位 -->
+            <StackPanel HorizontalAlignment="Center">
+                <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE74A;" FontSize="7" HorizontalAlignment="Center"
                            Foreground="{DynamicResource Tidy.Warn}"/>
-                <TextBlock x:Name="UpText" Grid.Column="1" FontSize="10.5" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
-                <TextBlock Grid.Row="2" Style="{StaticResource Tidy.Glyph}" Text="&#xE74B;" FontSize="9" VerticalAlignment="Center"
+                <TextBlock x:Name="UpText" FontSize="10" HorizontalAlignment="Center" Margin="0,1,0,0"/>
+                <TextBlock x:Name="UpUnit" FontSize="6.5" HorizontalAlignment="Center" Foreground="{DynamicResource Tidy.Text3}"/>
+                <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE74B;" FontSize="7" HorizontalAlignment="Center" Margin="0,6,0,0"
                            Foreground="{DynamicResource Tidy.Accent}"/>
-                <TextBlock x:Name="DownText" Grid.Row="2" Grid.Column="1" FontSize="10.5" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
-            </Grid>
+                <TextBlock x:Name="DownText" FontSize="10" HorizontalAlignment="Center" Margin="0,1,0,0"/>
+                <TextBlock x:Name="DownUnit" FontSize="6.5" HorizontalAlignment="Center" Foreground="{DynamicResource Tidy.Text3}"/>
+            </StackPanel>
 
-            <Rectangle Height="1" Margin="14,9,14,6" Fill="{DynamicResource Tidy.Stroke}"/>
+            <Rectangle Height="1" Margin="10,8,10,5" Fill="{DynamicResource Tidy.Stroke}"/>
 
-            <!-- 打开清理 -->
-            <Button x:Name="CleanButton" Style="{StaticResource Tidy.Plain}" Click="Clean_Click" HorizontalAlignment="Stretch"
+            <!-- 打开清理: 图标 + 小字 -->
+            <Button x:Name="CleanButton" Style="{StaticResource MiniButton}" Click="Clean_Click" Width="36" Height="Auto"
                     AutomationProperties.AutomationId="float-clean">
-                <Border x:Name="CleanBox" CornerRadius="10" Margin="5,0" Padding="0,5" Background="Transparent">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE945;" FontSize="16" HorizontalAlignment="Center"
-                                   Foreground="{DynamicResource Tidy.Accent}"/>
-                        <!-- 长的译文 (德语等) 放不下就缩小, 不截断 -->
-                        <Viewbox StretchDirection="DownOnly" MaxWidth="52" Margin="0,3,0,0">
-                            <TextBlock x:Name="CleanTitle" FontSize="10.5"/>
-                        </Viewbox>
-                        <Viewbox StretchDirection="DownOnly" MaxWidth="52">
-                            <TextBlock x:Name="CleanSub" FontSize="9" Foreground="{DynamicResource Tidy.Text3}"/>
-                        </Viewbox>
-                    </StackPanel>
-                </Border>
+                <StackPanel Margin="0,4,0,4">
+                    <TextBlock Style="{StaticResource Tidy.Glyph}" Text="&#xE945;" FontSize="13" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource Tidy.Accent}"/>
+                    <!-- 长的译文 (德语等) 放不下就缩小 -->
+                    <Viewbox StretchDirection="DownOnly" MaxWidth="34" Margin="0,3,0,0">
+                        <TextBlock x:Name="CleanTitle" FontSize="8.5" Foreground="{DynamicResource Tidy.Text2}"/>
+                    </Viewbox>
+                </StackPanel>
             </Button>
         </StackPanel>
     </Border>
