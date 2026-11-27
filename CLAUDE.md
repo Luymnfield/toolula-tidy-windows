@@ -1,0 +1,42 @@
+# Toolula Tidy for Windows — 交接说明（给在 Windows 电脑上接手的 Claude）
+
+## 这是什么
+Mac 版 Toolula Tidy（SwiftUI，仓库 `Luymnfield/toolula-tidy`）的 Windows 版。目标：功能和 Mac 版差不多。
+代码是在 Mac 上写的，用 `EnableWindowsTargeting` 编译通过、单元测试（与系统无关的部分）通过，
+但**还从来没有在真正的 Windows 上运行过**。你的第一件事就是让它在这台 Windows 上真正跑起来。
+
+## 当前状态 / 已知问题
+- 用户报告测试版 1（`v1.0.0-test1`，Mac 上交叉编译的单文件 exe）**「无法打开」**，具体现象还不清楚。
+- 测试版 2（`v1.0.0-test2`）加了启动出错时的弹窗和日志：`%LOCALAPPDATA%\ToolulaTidy\crash.log`。
+- GitHub Actions（`.github/workflows/build.yml`）因为账号账单问题无法启动，所以 Windows 上的测试一次都没跑过。
+
+## 在这台电脑上先做的事
+1. 装好 .NET 10 SDK（`winget install Microsoft.DotNet.SDK.10`）、Git、GitHub CLI。
+2. `dotnet build ToolulaTidy.slnx -c Debug` → 修好所有错误。
+3. `dotnet test tests/Tidy.Core.Tests` → 全部通过（其中 `[WindowsFact]` 的只在 Windows 上跑：真实回收站、注册表）。
+4. 运行 `src\Tidy.App\bin\Debug\net10.0-windows\ToolulaTidy.exe` 看能不能打开；打不开就看 crash.log / 调试器，找到原因修好。
+5. 冒烟测试：`ToolulaTidy.exe --smoke-test smoke.txt`，最后一行必须是 `SMOKE OK`（会打开所有页面 × 10 种语言 × 白天/夜间，在临时的假个人文件夹里扫描、清理、撤销）。
+6. 手动把每个页面点一遍，看排版（不同缩放比例 100% / 125% / 150%）、深色模式、长语言（德语、俄语）。
+7. 发布单文件 exe：见 workflow 里的 `dotnet publish ... -r win-x64 / win-arm64 --self-contained -p:PublishSingleFile=true`，
+   放到 GitHub Release（预发布 `v1.0.0-testN`）给用户测试。
+
+## 结构
+- `src/Tidy.Core`（net10.0，和界面无关）：扫描 `Scanner` / `ProjectJunk`、安全检查 `Safety`、清理 `Cleaner`、
+  回收站和撤销 `RecycleBin`（SHFileOperation + 读 `$Recycle.Bin` 里的 `$I` 文件找到位置）、卸载 `Uninstaller`（注册表 Uninstall 键）、
+  启动项 `Startup`（Run 键 + 启动文件夹 + StartupApproved，和任务管理器同一个开关）、`Duplicates`、`DiskMap`（方块图排版）、
+  `MemoryInfo`、`SystemInfo`、翻译 `Loc`、设置和清理记录 `Store.cs`（`%LOCALAPPDATA%\ToolulaTidy\`）。
+- `src/Tidy.App`（WPF，net10.0-windows）：`MainWindow`（左侧栏 + 页面 + 底部提示条）、各页面 `*View.xaml`、
+  `MainVm` / `ToolVms`（界面状态）、`Theme.xaml` + `ThemeManager`（颜色都用 DynamicResource，白天/夜间整组替换；
+  系统控件用 .NET 的 Fluent 主题，加载失败就用经典样式）、`Dialogs`（确认框和失败详情）、`SmokeTest`。
+- `tests/Tidy.Core.Tests`：xUnit，每个测试在临时的「假个人文件夹」里（`Env.UseFakeHome`），永远不碰真实文件。
+
+## 必须遵守的原则（和 Mac 版一样）
+- 普通权限运行（asInvoker），只动个人文件夹里允许的位置；删除前 `Safety.Allowed` 再检查一次；不进入链接 / 连接点。
+- 默认移到回收站，能撤销；下载 / 大文件 / 重复文件永远只移到回收站；回收站和临时文件是永久删除。
+- 只在云端的 OneDrive 文件不读取（`Fs.CloudOnly`）。
+- 界面文字写中文原文：C# 里 `L("…")`，XAML 里 `{local:T …}`；翻译在 `Localization/translations.json`，
+  `python Localization/extract.py --check` 必须 0 个问题（新文字要补 9 种语言的翻译）。
+- 用户说中文，回复用中文；提交信息不要加 AI 署名行。
+
+## 用户
+- GitHub：Luymnfield；Mac 版在另一台 Mac 上开发。
