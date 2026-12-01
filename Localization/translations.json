@@ -857,16 +857,16 @@
   "pt": "Dados compartilhados (todos os usuários)",
   "ru": "Общие данные (все пользователи)"
  },
- "关于 Toolula Tidy": {
-  "en": "About Toolula Tidy",
-  "zh-Hant": "關於 Toolula Tidy",
-  "ja": "Toolula Tidy について",
-  "ko": "Toolula Tidy 정보",
-  "de": "Über Toolula Tidy",
-  "fr": "À propos de Toolula Tidy",
-  "es": "Acerca de Toolula Tidy",
-  "pt": "Sobre o Toolula Tidy",
-  "ru": "О программе Toolula Tidy"
+ "关于 Toolula Trim": {
+  "en": "About Toolula Trim",
+  "zh-Hant": "關於 Toolula Trim",
+  "ja": "Toolula Trim について",
+  "ko": "Toolula Trim 정보",
+  "de": "Über Toolula Trim",
+  "fr": "À propos de Toolula Trim",
+  "es": "Acerca de Toolula Trim",
+  "pt": "Sobre o Toolula Trim",
+  "ru": "О программе Toolula Trim"
  },
  "关掉只是不再自动运行，不删除任何东西，随时可以再打开。": {
   "en": "Turning something off only stops it from running automatically. Nothing is deleted, and you can turn it back on anytime.",
@@ -1880,16 +1880,16 @@
   "pt": "Abrir",
   "ru": "Открыть"
  },
- "打开 Toolula Tidy": {
-  "en": "Open Toolula Tidy",
-  "zh-Hant": "打開 Toolula Tidy",
-  "ja": "Toolula Tidy を開く",
-  "ko": "Toolula Tidy 열기",
-  "de": "Toolula Tidy öffnen",
-  "fr": "Ouvrir Toolula Tidy",
-  "es": "Abrir Toolula Tidy",
-  "pt": "Abrir o Toolula Tidy",
-  "ru": "Открыть Toolula Tidy"
+ "打开 Toolula Trim": {
+  "en": "Open Toolula Trim",
+  "zh-Hant": "打開 Toolula Trim",
+  "ja": "Toolula Trim を開く",
+  "ko": "Toolula Trim 열기",
+  "de": "Toolula Trim öffnen",
+  "fr": "Ouvrir Toolula Trim",
+  "es": "Abrir Toolula Trim",
+  "pt": "Abrir o Toolula Trim",
+  "ru": "Открыть Toolula Trim"
  },
  "打开 Windows 的「应用」设置…": {
   "en": "Open Apps in Windows Settings…",

@@ -13,7 +13,7 @@
                 </Grid.ColumnDefinitions>
                 <Image Source="/Assets/logo.png" Width="84" Height="84" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                 <StackPanel Grid.Column="1" Margin="20,0,16,0" VerticalAlignment="Center">
-                    <TextBlock Text="Toolula Tidy" FontSize="32" FontWeight="Bold"/>
+                    <TextBlock Text="Toolula Trim" FontSize="32" FontWeight="Bold"/>
                     <TextBlock Text="{local:T 先扫描给你看，确认了才清理，默认移到回收站}" Style="{StaticResource Tidy.Secondary}" Margin="0,4,0,6"/>
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="8" Height="8" Fill="{DynamicResource Tidy.Good}" VerticalAlignment="Center" Margin="0,0,6,0"/>

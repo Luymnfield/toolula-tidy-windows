@@ -16,7 +16,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Build
-        run: dotnet build ToolulaTidy.slnx -c Release
+        run: dotnet build ToolulaTrim.slnx -c Release
 
       - name: Unit tests
         run: dotnet test tests/Tidy.Core.Tests -c Release --no-build --logger "console;verbosity=normal"
@@ -29,7 +29,7 @@ jobs:
         timeout-minutes: 10
         run: |
           $out = Join-Path $env:RUNNER_TEMP "smoke.txt"
-          $exe = "src/Tidy.App/bin/Release/net10.0-windows/ToolulaTidy.exe"
+          $exe = "src/Tidy.App/bin/Release/net10.0-windows/ToolulaTrim.exe"
           $p = Start-Process -FilePath $exe -ArgumentList "--smoke-test", "`"$out`"" -PassThru
           if (-not $p.WaitForExit(480000)) { $p.Kill(); Write-Error "smoke test timed out"; exit 1 }
           if (Test-Path $out) { Get-Content $out } else { Write-Error "no smoke output"; exit 1 }
@@ -48,5 +48,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ToolulaTidy
-          path: artifacts/ToolulaTidy.exe
+          name: ToolulaTrim
+          path: artifacts/ToolulaTrim.exe

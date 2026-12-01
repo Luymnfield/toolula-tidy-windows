@@ -1,8 +1,8 @@
-# Toolula Tidy for Windows
+# Toolula Trim for Windows
 
 A safe, fast cleaner for Windows (WPF, .NET 10, Windows 10 / 11).
-It ships as a single `ToolulaTidy.exe` (x64, self-contained, nothing to install): it runs directly on regular PCs, and Windows 11 on ARM (Snapdragon etc.) runs it through the built-in x64 emulation.
-It matches the Mac version of Toolula Tidy: it scans first and shows you everything; nothing is removed until you confirm. Items go to the Recycle Bin by default and every clean-up can be undone.
+It ships as a single `ToolulaTrim.exe` (x64, self-contained, nothing to install): it runs directly on regular PCs, and Windows 11 on ARM (Snapdragon etc.) runs it through the built-in x64 emulation.
+It matches the Mac version of Toolula Trim: it scans first and shows you everything; nothing is removed until you confirm. Items go to the Recycle Bin by default and every clean-up can be undone.
 
 ## Screenshots
 
@@ -39,20 +39,20 @@ It matches the Mac version of Toolula Tidy: it scans first and shows you everyth
 Requires the .NET 10 SDK. On Windows:
 
 ```powershell
-dotnet build ToolulaTidy.slnx -c Release
+dotnet build ToolulaTrim.slnx -c Release
 dotnet test tests/Tidy.Core.Tests
-src/Tidy.App/bin/Release/net10.0-windows/ToolulaTidy.exe --smoke-test smoke.txt   # smoke test: every page, every language
+src/Tidy.App/bin/Release/net10.0-windows/ToolulaTrim.exe --smoke-test smoke.txt   # smoke test: every page, every language
 ```
 
 It also builds on macOS / Linux (`EnableWindowsTargeting`), where the platform-independent unit tests can run too.
 
 On every push, GitHub Actions builds the app on Windows, runs all tests and the smoke test, and produces the single-file
-`ToolulaTidy.exe` that you can download from the Artifacts section of the Actions page. Releases are on the Releases page.
+`ToolulaTrim.exe` that you can download from the Artifacts section of the Actions page. Releases are on the Releases page.
 
 For manual testing you can use a fake user folder so your real files are never touched:
 
 ```powershell
-ToolulaTidy.exe --fake-home %TEMP%\tidy-test
+ToolulaTrim.exe --fake-home %TEMP%\tidy-test
 ```
 
 ## Translations
@@ -62,4 +62,4 @@ UI text is written in the code as `L("<source text>")` (in XAML: `{local:T <sour
 
 ## License
 
-Toolula Tidy for Windows is licensed under the [Apache License 2.0](LICENSE). The Toolula name, logos and app icons are not covered by the license; see [NOTICE](NOTICE).
+Toolula Trim for Windows is licensed under the [Apache License 2.0](LICENSE). The Toolula name, logos and app icons are not covered by the license; see [NOTICE](NOTICE).

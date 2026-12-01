@@ -32,8 +32,8 @@ public partial class App : Application
         Log(e);
         try
         {
-            MessageBox.Show($"Toolula Tidy {(fatal ? "无法启动 / could not start" : "出错了 / error")}:\n\n{e?.GetBaseException().GetType().Name}: {e?.GetBaseException().Message}\n\n{CrashLog}",
-                            "Toolula Tidy", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"Toolula Trim {(fatal ? "无法启动 / could not start" : "出错了 / error")}:\n\n{e?.GetBaseException().GetType().Name}: {e?.GetBaseException().Message}\n\n{CrashLog}",
+                            "Toolula Trim", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         catch (Exception) { }
     }
@@ -53,7 +53,7 @@ public partial class App : Application
     void Start(string[] args)
     {
 
-        // 冒烟测试: ToolulaTidy.exe --smoke-test <输出文件>  (CI 用: 打开所有页面、所有语言, 在假个人文件夹里清理再撤销)
+        // 冒烟测试: ToolulaTrim.exe --smoke-test <输出文件>  (CI 用: 打开所有页面、所有语言, 在假个人文件夹里清理再撤销)
         int smoke = Array.IndexOf(args, "--smoke-test");
         if (smoke >= 0)
         {

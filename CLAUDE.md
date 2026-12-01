@@ -1,7 +1,10 @@
-# Toolula Tidy for Windows — 交接说明（给在 Windows 电脑上接手的 Claude）
+# Toolula Trim for Windows — 交接说明（给在 Windows 电脑上接手的 Claude）
+
+> **改名（2026-12-01）**：程序从 Toolula Tidy 改名为 **Toolula Trim**（exe 是 `ToolulaTrim.exe`，解决方案 `ToolulaTrim.slnx`，仓库 `Luymnfield/toolula-trim-windows`），
+> 图标里不再有文字。代码命名空间 `Toolula.Tidy`、项目文件夹 `src/Tidy.*` 和设置文件夹 `%LOCALAPPDATA%\ToolulaTidy` 故意保持不变（避免大改动、保留用户设置）。
 
 ## 这是什么
-Mac 版 Toolula Tidy（SwiftUI，仓库 `Luymnfield/toolula-tidy`）的 Windows 版。目标：功能和 Mac 版差不多。
+Mac 版 Toolula Trim（SwiftUI，仓库 `Luymnfield/toolula-trim`）的 Windows 版。目标：功能和 Mac 版差不多。
 代码是在 Mac 上写的，用 `EnableWindowsTargeting` 编译通过、单元测试（与系统无关的部分）通过，
 但**还从来没有在真正的 Windows 上运行过**。你的第一件事就是让它在这台 Windows 上真正跑起来。
 
@@ -12,13 +15,13 @@ Mac 版 Toolula Tidy（SwiftUI，仓库 `Luymnfield/toolula-tidy`）的 Windows 
 
 ## 在这台电脑上先做的事
 1. 装好 .NET 10 SDK（`winget install Microsoft.DotNet.SDK.10`）、Git、GitHub CLI。
-2. `dotnet build ToolulaTidy.slnx -c Debug` → 修好所有错误。
+2. `dotnet build ToolulaTrim.slnx -c Debug` → 修好所有错误。
 3. `dotnet test tests/Tidy.Core.Tests` → 全部通过（其中 `[WindowsFact]` 的只在 Windows 上跑：真实回收站、注册表）。
-4. 运行 `src\Tidy.App\bin\Debug\net10.0-windows\ToolulaTidy.exe` 看能不能打开；打不开就看 crash.log / 调试器，找到原因修好。
-5. 冒烟测试：`ToolulaTidy.exe --smoke-test smoke.txt`，最后一行必须是 `SMOKE OK`（会打开所有页面 × 10 种语言 × 白天/夜间，在临时的假个人文件夹里扫描、清理、撤销）。
+4. 运行 `src\Tidy.App\bin\Debug\net10.0-windows\ToolulaTrim.exe` 看能不能打开；打不开就看 crash.log / 调试器，找到原因修好。
+5. 冒烟测试：`ToolulaTrim.exe --smoke-test smoke.txt`，最后一行必须是 `SMOKE OK`（会打开所有页面 × 10 种语言 × 白天/夜间，在临时的假个人文件夹里扫描、清理、撤销）。
 6. 手动把每个页面点一遍，看排版（不同缩放比例 100% / 125% / 150%）、深色模式、长语言（德语、俄语）。
 7. 发布单文件 exe：见 workflow 里的 `dotnet publish ... -r win-x64 --self-contained -p:PublishSingleFile=true`，
-   放到 GitHub Release（预发布 `v1.0.0-testN`）给用户测试。只发一个 `ToolulaTidy.exe`（x64）：
+   放到 GitHub Release（预发布 `v1.0.0-testN`）给用户测试。只发一个 `ToolulaTrim.exe`（x64）：
    Windows 11 的 ARM 电脑用系统自带的 x64 模拟运行，用户不用分辨自己的电脑架构。
 
 ## 结构

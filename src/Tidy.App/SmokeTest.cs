@@ -7,7 +7,7 @@ namespace Toolula.Tidy.App;
 /// <summary>
 /// 冒烟测试 (CI 在真正的 Windows 上运行): 在临时的假个人文件夹里放一些测试文件,
 /// 打开每一个页面、每一种语言、白天和夜间模式, 扫描 → 清理 → 撤销, 出任何错误都记下来并以失败结束.
-/// 用法: ToolulaTidy.exe --smoke-test &lt;结果文件&gt;
+/// 用法: ToolulaTrim.exe --smoke-test &lt;结果文件&gt;
 /// </summary>
 public static class SmokeTest
 {

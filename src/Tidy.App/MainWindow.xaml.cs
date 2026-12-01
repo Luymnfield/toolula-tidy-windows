@@ -179,8 +179,8 @@ public partial class MainWindow : Window
         }
         menu.Items.Add(lang);
         menu.Items.Add(new Separator());
-        var about = new MenuItem { Header = L("关于 Toolula Tidy") };
-        about.Click += (_, _) => vm.Show($"Toolula Tidy {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)} · {Environment.OSVersion.VersionString}");
+        var about = new MenuItem { Header = L("关于 Toolula Trim") };
+        about.Click += (_, _) => vm.Show($"Toolula Trim {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)} · {Environment.OSVersion.VersionString}");
         menu.Items.Add(about);
         menu.IsOpen = true;
     }
