@@ -55,6 +55,14 @@ For manual testing you can use a fake user folder so your real files are never t
 ToolulaTrim.exe --fake-home %TEMP%\tidy-test
 ```
 
+## Release
+
+```bash
+./scripts/release.sh 1.2.0
+```
+
+Cross-compiles on a Mac with the .NET 10 SDK: runs the unit tests and the translation check, publishes the single-file `ToolulaTrim.exe` (x64), tags the release and publishes it on GitHub. It then updates the download data (version, size, SHA-256, link) of toolula.com/apps/trim in the website repository, the same way Toolula PDF does; the website also syncs once a day. Tests marked `[WindowsFact]` and the smoke test only run on Windows. Add `--notes "…"` for your own release notes or `--no-site` to leave the website alone.
+
 ## Translations
 
 UI text is written in the code as `L("<source text>")` (in XAML: `{local:T <source text>}`). The source text (Simplified Chinese) is used as the key, and translations into the other languages live in `Localization/translations.json`.
